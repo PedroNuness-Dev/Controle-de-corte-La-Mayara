@@ -12,6 +12,7 @@ public record AnaliseCortesResponse(
         LocalDate dataFinal,
         QuantidadeCortesMesResponse quantidadesCortes,
         AnaliseQuantidadePecasCorte quantidadeDePecas,
+        Long quantidadePecasAgrupadoPorLote,
         List<CortadorOverview> cortadoresAtivos,
         List<CortadorOverview> cortadoresInativos,
         List<EnfestadorOverview> enfestadoresAtivos,
