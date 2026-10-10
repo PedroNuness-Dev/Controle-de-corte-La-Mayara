@@ -46,11 +46,19 @@ public class RelatorioService {
         List<CortadorOverview> cortadoresInativos = cortadorService.buscarDetalhesDosCortadoresInativos(dataInicial,dataFinal);
         List<EnfestadorOverview> enfestadoresInativos = enfestadorService.buscarDetalhesDosEnfestadoresInativos(dataInicial,dataFinal);
 
+        List<QuantidadePecasPorLote> quantidadePecasAgrupadoPorLote = corteRepository.quantidadeDePecasPorLote(dataInicial, dataFinal);
+
+        Long quantidadePecasTotalPorLote = quantidadePecasAgrupadoPorLote
+                .stream()
+                .map(quantidadePecasPorLote -> quantidadePecasPorLote.quantidade() / quantidadePecasPorLote.numeroDeCortes())
+                .reduce(0L, Long::sum);
+
         return new AnaliseCortesResponse(
                 dataInicial,
                 dataFinal,
                 quantidadeCortesMes,
                 quantidadeDePecas,
+                quantidadePecasTotalPorLote,
                 cortadoresAtivos,
                 cortadoresInativos,
                 enfestadoresAtivos,
