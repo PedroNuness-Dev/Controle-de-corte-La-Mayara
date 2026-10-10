@@ -2,6 +2,7 @@ package com.PedroNunesDev.Controle_de_Corte.repository;
 
 import com.PedroNunesDev.Controle_de_Corte.dto.response.AnaliseQuantidadePecasCorte;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.QuantidadeCortesMesResponse;
+import com.PedroNunesDev.Controle_de_Corte.dto.response.QuantidadePecasPorLote;
 import com.PedroNunesDev.Controle_de_Corte.enums.CorteStatus;
 import com.PedroNunesDev.Controle_de_Corte.model.Corte;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -60,4 +61,16 @@ public interface CorteRepository extends JpaRepository<Corte,Long> {
     WHERE c.dataDeRegistro BETWEEN :diaPrimeiro AND :diaUltimo
 """)
     AnaliseQuantidadePecasCorte quantidadeDePecasRegistrados(@Param("diaPrimeiro") LocalDate diaPrimeiro, @Param("diaUltimo") LocalDate diaUltimo);
+
+    @Query("""
+    SELECT
+        c.loteFormatado,
+        COALESCE(SUM(c.quantidadeTotal),0),
+        COUNT(c)
+    FROM Corte c
+    WHERE c.dataDeRegistro BETWEEN :diaPrimeiro AND :diaUltimo
+    AND c.corteStatus = CORTADO
+    GROUP BY c.loteFormatado
+""")
+    List<QuantidadePecasPorLote> quantidadeDePecasPorLote(@Param("diaPrimeiro") LocalDate diaPrimeiro, @Param("diaUltimo") LocalDate diaUltimo);
 }
