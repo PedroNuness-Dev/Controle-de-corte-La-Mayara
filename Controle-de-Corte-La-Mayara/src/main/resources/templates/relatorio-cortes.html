@@ -39,6 +39,23 @@
         .periodo { font-size: 11px; color: #4d4b4b; margin: 3px 0 0 0; }
         .emissao { font-size: 10px; color: #4d4b4b; text-align: right; }
 
+        /* ---------- Peças por modelo (agrupado por lote) ---------- */
+        .caixa-modelos { margin-bottom: 8px; border-collapse: separate; border-spacing: 0; }
+        .caixa-modelos td {
+            background-color: rgb(199, 78, 149);
+            color: #ffffff;
+            vertical-align: middle;
+            padding: 12px 14px;
+            border: 1px solid #8f2f69;
+            border-top: 3px solid #8f2f69;
+        }
+        .caixa-modelos td.destaque { width: 24%; text-align: center; border-right: 1px solid #e59bc8; }
+        .caixa-modelos .numero { font-size: 28px; font-weight: bold; }
+        .caixa-modelos .rotulo { font-size: 10px; font-weight: bold; text-transform: uppercase; }
+        .caixa-modelos td.descricao { text-align: left; }
+        .caixa-modelos .descricao-titulo { font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 0 0 3px 0; }
+        .caixa-modelos .descricao-texto { font-size: 10px; margin: 0; }
+
         /* ---------- Resumo ---------- */
         .resumo { margin-bottom: 12px; border-collapse: separate; border-spacing: 0; }
         .resumo td { vertical-align: middle; text-align: center; }
@@ -150,6 +167,7 @@
                pcEnfestado=${dados.quantidadeDePecas?.quantidadeEnfestaodo ?: 0},
                pcCortado=${dados.quantidadeDePecas?.quantidadeCortado ?: 0},
                pcCancelado=${dados.quantidadeDePecas?.quantidadeCancelado ?: 0},
+               pcModelos=${dados.quantidadePecasAgrupadoPorLote ?: 0},
                pctPcPendente=${pcTotal > 0 ? pcPendente * 100 / pcTotal : 0},
                pctPcEnfestado=${pcTotal > 0 ? pcEnfestado * 100 / pcTotal : 0},
                pctPcCortado=${pcTotal > 0 ? pcCortado * 100 / pcTotal : 0},
@@ -173,6 +191,22 @@
         <td class="emissao">
             Emitido em
             <span th:text="${#temporals.format(dataEmissao, 'dd/MM/yyyy')}">08/10/2026</span>
+        </td>
+    </tr>
+</table>
+
+<table class="caixa-modelos">
+    <tr>
+        <td class="destaque">
+            <div class="numero" th:text="${#numbers.formatInteger(pcModelos, 1, 'POINT')}">2.000</div>
+            <div class="rotulo">peças por modelo</div>
+        </td>
+        <td class="descricao">
+            <p class="descricao-titulo">Total de peças agrupado por lote</p>
+            <p class="descricao-texto">
+                Cada lote é contado uma única vez, mesmo quando tem vários cortes
+                (malha, tecido, forro etc.). Considera apenas os cortes já cortados.
+            </p>
         </td>
     </tr>
 </table>
