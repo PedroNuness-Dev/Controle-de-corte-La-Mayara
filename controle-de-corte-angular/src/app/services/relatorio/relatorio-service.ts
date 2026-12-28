@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, from, Observable, switchMap, throwError } from 'rxjs';
+import { semAvisoDeErro } from '../../interceptors/erro-interceptor';
 import { QuantidadeDeCortes } from '../../interfaces/corte/QuantidadeDeCortesResponse';
 
 @Injectable({
@@ -24,7 +25,7 @@ export class RelatorioService {
       .set('dataFinal', this.formatarData(dataFinal));
 
     return this.http
-      .get(`${this.url}/cortes/pdf`, { params, responseType: 'blob' })
+      .get(`${this.url}/cortes/pdf`, { params, responseType: 'blob', context: semAvisoDeErro() })
       .pipe(catchError(erro => this.tratarErroBlob(erro)));
   }
 

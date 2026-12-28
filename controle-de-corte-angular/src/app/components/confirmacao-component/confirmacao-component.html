@@ -1,0 +1,24 @@
+<dialog
+  #dialogo
+  aria-labelledby="titulo-confirmacao"
+  aria-describedby="mensagem-confirmacao"
+  (cancel)="responder(false)"
+>
+  <h2 id="titulo-confirmacao">{{ pedido()?.titulo }}</h2>
+  <p id="mensagem-confirmacao">{{ pedido()?.mensagem }}</p>
+
+  <div class="acoes">
+    <button type="button" class="botao botao-secundario" autofocus (click)="responder(false)">
+      Voltar
+    </button>
+    <button
+      type="button"
+      class="botao"
+      [class.botao-primario]="pedido()?.tipo === 'comum'"
+      [class.botao-perigo]="pedido()?.tipo !== 'comum'"
+      (click)="responder(true)"
+    >
+      {{ pedido()?.acao }}
+    </button>
+  </div>
+</dialog>

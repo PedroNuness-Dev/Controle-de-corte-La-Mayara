@@ -1,22 +1,12 @@
-import { Component, ElementRef, signal, ViewChild } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { AvisosComponent } from './components/avisos-component/avisos-component';
+import { ConfirmacaoComponent } from './components/confirmacao-component/confirmacao-component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, AvisosComponent, ConfirmacaoComponent],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
-export class App {
-  
-  @ViewChild('contentRef') contentRef!: ElementRef<HTMLDivElement>;
-
-  constructor(private router: Router) {
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
-        this.contentRef?.nativeElement.scrollTo({ top: 0 });
-      });
-  }
-}
+export class App {}

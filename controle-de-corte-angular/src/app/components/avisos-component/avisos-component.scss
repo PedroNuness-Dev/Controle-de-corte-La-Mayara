@@ -1,0 +1,64 @@
+@use 'responsivo' as *;
+
+.avisos {
+  position: fixed;
+  z-index: 100;
+  right: 16px;
+  bottom: calc(var(--altura-rodape) + env(safe-area-inset-bottom) + 16px);
+  left: 16px;
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+
+  @include a-partir-de-tablet {
+    left: auto;
+    width: 400px;
+  }
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--raio);
+  background: var(--sucesso);
+  box-shadow: var(--sombra-flutuante);
+  color: #fff;
+  pointer-events: auto;
+  animation: entrar 0.2s ease-out;
+
+  p {
+    flex: 1;
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--raio);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgb(255 255 255 / 18%);
+    }
+  }
+}
+
+.aviso-erro {
+  background: var(--erro);
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
