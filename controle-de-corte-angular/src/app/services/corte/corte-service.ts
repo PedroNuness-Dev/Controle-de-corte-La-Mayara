@@ -30,7 +30,7 @@ export class CorteService {
   }
 
   buscarCortePorNomeOuLote(tipoBuscado : string, mes : number ,ano : number) : Observable<CorteResponse[]>{
-    return this.http.get<CorteResponse[]>(`${this.url}/buscar?tipo=${tipoBuscado}&mes=${mes}&ano=${ano}`)
+    return this.http.get<CorteResponse[]>(`${this.url}/buscar`, { params: { tipo: tipoBuscado, mes, ano } })
   }
 
   adicionarCorte(corte : CorteRequest) : Observable<CorteResponse>{

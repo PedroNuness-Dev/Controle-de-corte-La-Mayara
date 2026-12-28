@@ -1,403 +1,57 @@
-<div class="container">
+<div class="pagina">
+  <app-cabecalho-component titulo="Cortes">
+    <p descricao>
+      <span class="hoje">{{ dataDeHoje }}</span>
+      <span class="lote"
+        >Lote atual <strong>{{ loteAtual() || '–' }}</strong></span
+      >
+    </p>
+    <button
+      type="button"
+      class="botao botao-primario"
+      [disabled]="criando()"
+      (click)="criando.set(true)"
+    >
+      <span class="material-icons-outlined" aria-hidden="true">add</span>
+      Adicionar corte
+    </button>
+  </app-cabecalho-component>
 
-  <div class="header-container">
+  <app-resumo-mes-component [mes]="nomeDoMesAtual" [quantidades]="quantidades()" />
 
-    <div class="header-left">
-      <div class="page-title-group">
-        <h1 class="title">{{pageSelected}}</h1>
-        <div class="lote-badge">
-          <span class="material-icons-outlined">inventory_2</span>
-          Lote atual: <strong>{{loteAtual}}</strong>
-        </div>
-      </div>
-      <form>
-        <div class="busca-nome">
-          <span class="material-icons-outlined busca-nome-icon">search</span>
-          <input #campoBusca type="text" class="busca-nome-input" name="nome"
-                placeholder="Buscar por nome ou lote"
-                aria-label="Buscar por nome ou lote"
-                autocomplete="off"
-                [(ngModel)]="nomeParaBuscar"
-                (keydown.enter)="buscarCortePorNomeOuLote()">
-
-          @if (nomeParaBuscar) {
-            <span class="busca-nome-dica">Enter ↵</span>
-            <button type="button" class="busca-nome-limpar" aria-label="Limpar busca"
-                    (click)="limparBusca(); campoBusca.focus()">
-              <span class="material-icons-outlined">close</span>
-            </button>
-          }
-        </div>
-      </form>
-    </div>
-
-    <div class="header-center">
-      <div class="data-atual">
-        <span class="data-dia">{{diaAtual}}</span>
-        <div class="data-divisor"></div>
-        <div class="data-texto">
-          <span class="data-mes">{{mesAtual}}</span>
-          <span class="data-rodape">{{diaSemanaAtual}} · {{anoAtual}}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="header-right">
-      <button type="button" class="btn-add-corte btn-header" (click)="abrirCriacao()">
-        <span class="material-icons-outlined">add</span> Adicionar corte
-      </button>
-
-      <div class="stats-row">
-        <div class="stat-item stat-total">
-          <span class="stat-valor">{{ relatorioDeCortes?.quantidadeTotal ?? 0 }}</span>
-          <span class="stat-label">Total</span>
-        </div>
-        <div class="stat-item stat-pendente">
-          <span class="stat-valor">{{ relatorioDeCortes?.quantidadePendentes ?? 0 }}</span>
-          <span class="stat-label">Pendentes</span>
-        </div>
-        <div class="stat-item stat-enfestado">
-          <span class="stat-valor">{{ relatorioDeCortes?.quantidadeEnfestados ?? 0 }}</span>
-          <span class="stat-label">Enfestados</span>
-        </div>
-        <div class="stat-item stat-cortado">
-          <span class="stat-valor">{{ relatorioDeCortes?.quantidadeCortados ?? 0 }}</span>
-          <span class="stat-label">Cortados</span>
-        </div>
-        <div class="stat-item stat-cancelado">
-          <span class="stat-valor">{{ relatorioDeCortes?.quantidadeCancelados ?? 0 }}</span>
-          <span class="stat-label">Cancelados</span>
-        </div>
-      </div>
-    </div>
-
+  <div class="filtros">
+    <app-abas-component rotulo="Etapas dos cortes" [abas]="abas" />
+    <app-campo-busca-component
+      rotulo="Buscar por nome ou lote"
+      [confirmaComEnter]="true"
+      [(termo)]="termo"
+      (confirmar)="buscar()"
+    />
   </div>
-  <div class="lista-cortes">
 
-    @if (telaCarregandoModal) {
-      <div class="loading-overlay">
-        <div class="spinner-container">
-          <div class="spinner"></div>
-          <p class="loading-text">Carregando...</p>
-        </div>
-      </div>
-    }
+  @if (criando()) {
+    <app-novo-corte-component
+      (criado)="aoCriar($event)"
+      (loteIncrementado)="buscarLote()"
+      (cancelar)="criando.set(false)"
+    />
+  }
 
-    @if (modoCriacao) {
-        <div class="card-corte criacao">
-        <div><h3 class="title-card">Novo corte</h3></div>
-        <div class="linha">
-          <div class="coluna">            
-              <label>Modelo:</label>
-              <input type="text" [(ngModel)]="novoCorte.nomeModelo" required placeholder="Nome do modelo">
-              @if (erros['nomeModelo']) {
-                <span class="erro">
-                  &#9888; {{ erros['nomeModelo'] }}
-                </span>
-              }
-              <label>Lote:</label>
-              <div class="escolha-lote">
-                <label class="opcao-lote opcao-atual" [class.ativo]="tipoLote === 'atual'">
-                  <input type="radio" name="tipoLote" value="atual" [(ngModel)]="tipoLote">
-                  <span class="material-icons-outlined opcao-icon">repeat</span>
-                  <span class="opcao-texto">Usar lote atual</span>
-                  <span class="material-icons-outlined opcao-check">check_circle</span>
-                </label>
+  <app-lista-cortes-component
+    [sinalizarOutroMes]="true"
+    [cortes]="cortesExibidos()"
+    [idRecente]="idRecente()"
+    (atualizado)="aoAtualizar($event)"
+    (cancelado)="aoCancelar($event)"
+    (excluido)="aoExcluir($event)"
+  />
 
-                <label class="opcao-lote opcao-novo" [class.ativo]="tipoLote === 'novo'">
-                  <input type="radio" name="tipoLote" value="novo" [(ngModel)]="tipoLote">
-                  <span class="material-icons-outlined opcao-icon">library_add</span>
-                  <span class="opcao-texto">Incrementar novo lote</span>
-                  <span class="material-icons-outlined opcao-check">check_circle</span>
-                </label>
-              </div>        
-          </div>
-
-          <div class="coluna">        
-              <label>Quantidade: </label>
-              <input type="number" [(ngModel)]="novoCorte.quantidadeTotal" [min]="0" required placeholder="Digite a quantidade total">      
-               @if (erros['quantidade']) {
-                <span class="erro">
-                  &#9888; {{ erros['quantidade'] }}
-                </span>
-              }
-              <label>Data de registro: </label>
-              <input type="date" [(ngModel)]="novoCorte.dataDeRegistro" required>  
-               @if (erros['dataRegistro']) {
-                <span class="erro">
-                  &#9888; {{ erros['dataRegistro'] }}
-                </span>
-              }          
-          </div>
-
-          <div class="coluna observacao">
-            <p><span>Observações</span></p>
-            <div class="box-observacao">          
-                  <input type="text" [(ngModel)]="novoCorte.observacao" class="input-obs" placeholder="Digite alguma observação">                                             
-            </div>
-          </div>
-
-        </div>
-        <div class="expand-area ativo">      
-          <div class="btn-criacao">
-            <button class="btn btn-salvar" (click)="adicionarCorte()">Salvar</button>
-            <button class="btn btn-cancelar-acao" (click)="fecharCriacao()">Cancelar</button>
-          </div>
-        </div>
-      </div>
-
-    }
-
-    @if (corteAdicionadoRecentemente) {
-      <span style="font-weight: bold; opacity: 0.5;">Adicionado recentemente</span>
-      <div class="card-corte" [ngClass]="pegarStatusParaEstilo(corteAdicionadoRecentemente.corteStatus)">
-       <span class="badge-registro">📅 {{ corteAdicionadoRecentemente.dataDeRegistro }}</span>
-       <div class="header-card">
-          <h3 class="title-card">{{corteAdicionadoRecentemente.corteStatus}}</h3>
-            <button class="btn-menu" (click)="abrirModalOpcao(corteAdicionadoRecentemente)">
-              <img src="three.png" alt="">
-            </button>
-            @if (opcoesCardVisiveis && corteComOpcoesAbertas!.id === corteAdicionadoRecentemente.id) {
-              <div class="opcoes-btn">
-                <button type="button" class="btn-opcao" (click)="selecionarCorte(corteAdicionadoRecentemente)">
-                  <img src="pencils.png" alt="">
-                  Editar
-                </button>
-                @if (corteAdicionadoRecentemente.corteStatus === 'CANCELADO') {
-                   <button class="btn-opcao ativar" (click)="ativarCorte(corteAdicionadoRecentemente)">
-                    ✅ Ativar corte
-                  </button>
-                }
-                @else {
-                  <button class="btn-opcao cancelar" (click)="cancelarCorte(corteAdicionadoRecentemente)">
-                    ❌ Cancelar corte
-                  </button>
-                }
-                <button class="btn-opcao excluir" (click)="excluirCorte(corteAdicionadoRecentemente.id)">
-                  🗑️ Excluir corte
-                </button>
-              </div>
-            }
-        </div>
-        <div class="linha">
-          <div class="coluna">
-            @if (corteSelecionado && corteSelecionado.id === corteAdicionadoRecentemente.id) {
-              <label>Modelo:</label>
-              <input type="text" [(ngModel)]="corteEdicao!.nomeModelo">
-              @if (erros['nomeModeloAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['nomeModeloAtt'] }}
-                </span>
-              }
-              <label>Lote: </label>
-              <input type="text" [(ngModel)]="corteEdicao!.loteFormatado">
-              @if (erros['loteAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['loteAtt'] }}
-                </span>
-              }
-              <label>Data de corte: </label>
-              <input type="date" [(ngModel)]="corteEdicao!.dataDeCorte">
-              @if (erros['dataCorteAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['dataCorteAtt'] }}
-                </span>
-              }
-            }
-            @else {
-              <p><span>Modelo:</span> {{ corteAdicionadoRecentemente.nomeModelo }}</p>
-              <p><span>Lote:</span> {{ corteAdicionadoRecentemente.loteFormatado }}</p>
-              <p><span>Data de corte:</span> {{ corteAdicionadoRecentemente.dataDeCorte }}</p>
-            }            
-          </div>
-
-          <div class="coluna">
-            @if (corteSelecionado && corteSelecionado.id === corteAdicionadoRecentemente.id) {
-              <label>Selecionar Enfestador: </label>
-                  <select [(ngModel)]="idEnfestador">
-                    <option [ngValue]="null">Selecionar enfestador</option>
-                    @for (enfestador of enfestadores; track enfestador.id) {
-                      <option [ngValue]="enfestador.id">{{enfestador.nome}}</option>
-                    }     
-                  </select>
-                  @if (erros['enfestadorAttError']) {
-                    <span class="erro">
-                      &#9888; {{ erros['enfestadorAttError'] }}
-                    </span>
-                  }
-              <label>Selecionar Cortador: </label>
-                  <select [(ngModel)]="idCortador">
-                    <option [ngValue]="null">Selecionar cortador</option>
-                    @for (cortador of cortadores; track cortador.id) {
-                      <option [ngValue]="cortador.id">{{cortador.nome}}</option>
-                    }                   
-                </select>
-              <label>Quantidade: </label>
-              <input type="number" [(ngModel)]="corteEdicao!.quantidadeTotal">
-              @if (erros['quantidadeAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['quantidadeAtt'] }}
-                </span>
-              }
-            }
-            @else {
-              <p><span>Enfestador:</span> {{ corteAdicionadoRecentemente.enfestador?.nome || '(Pendente)' }}</p>
-              <p><span>Cortador:</span> {{ corteAdicionadoRecentemente.cortador?.nome || '(Pendente)' }}</p>
-              <p><span>Quantidade: </span>{{corteAdicionadoRecentemente.quantidadeTotal}}</p>
-            }
-          </div>
-
-          <div class="coluna observacao">
-            <p><span>Observações</span></p>
-            <div class="box-observacao">
-               @if (corteSelecionado && corteSelecionado.id === corteAdicionadoRecentemente.id) {
-                  <input type="text" [(ngModel)]="corteEdicao!.observacao" class="input-obs">
-               }
-               @else {
-                  {{ corteAdicionadoRecentemente.observacao || '-' }}
-               }
-            </div>
-          </div>
-
-        </div>
-        <div class="expand-area" [class.ativo]="corteSelecionado?.id === corteAdicionadoRecentemente.id">
-            <button class="btn btn-salvar" (click)="atualizarCorte()">Salvar</button>
-            <button class="btn btn-cancelar-acao" type="button" (click)="fecharModalCorte()">Cancelar</button>
-        </div>
-      </div>
-      <div>
-        <hr>
-      </div>
-    }
-
-    @if (cortesDoMes.length === 0) {
-      <p style="text-align: center; font-style: italic; opacity: 0.5;">Nenhum corte registrado ou encontrado este mês.</p>
-    }
-
-    @for (corte of cortesDoMes; track corte.id) {
-      <div class="card-corte"
-           [ngClass]="pegarStatusParaEstilo(corte.corteStatus)"
-           [class.outro-mes]="ehDeOutroMes(corte)">
-
-        <span class="badge-registro">📅 {{ corte.dataDeRegistro }}</span>
-
-        @if (ehDeOutroMes(corte)) {
-          <span class="badge-outro-mes">⏳ {{ rotuloOutroMes(corte) }}</span>
-        }
-
-        <div class="header-card">
-          <h3 class="title-card">{{corte.corteStatus}}</h3>
-            <button class="btn-menu" (click)="abrirModalOpcao(corte)">
-              <img src="three.png" alt="">
-            </button>
-            @if (opcoesCardVisiveis && corteComOpcoesAbertas!.id === corte.id) {
-              <div class="opcoes-btn">
-                <button type="button" class="btn-opcao" (click)="selecionarCorte(corte)">
-                  <img src="pencils.png" alt="">
-                  Editar
-                </button>
-                @if (corte.corteStatus === 'CANCELADO') {
-                   <button class="btn-opcao ativar" (click)="ativarCorte(corte)">
-                    ✅ Ativar corte
-                  </button>
-                }
-                @else {
-                  <button class="btn-opcao cancelar" (click)="cancelarCorte(corte)">
-                    ❌ Cancelar corte
-                  </button>
-                }                
-                <button class="btn-opcao excluir" (click)="excluirCorte(corte.id)">
-                  🗑️ Excluir corte
-                </button>
-              </div>
-            }
-        </div>
-        <div class="linha">
-          <div class="coluna">
-            @if (corteSelecionado && corteSelecionado.id === corte.id) {
-              <label>Modelo:</label>
-              <input type="text" [(ngModel)]="corteEdicao!.nomeModelo">
-              @if (erros['nomeModeloAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['nomeModeloAtt'] }}
-                </span>
-              }
-              <label>Lote: </label>
-              <input type="text" [(ngModel)]="corteEdicao!.loteFormatado">
-              @if (erros['loteAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['loteAtt'] }}
-                </span>
-              }
-              <label>Data de corte: </label>
-              <input type="date" [(ngModel)]="corteEdicao!.dataDeCorte">
-              @if (erros['dataCorteAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['dataCorteAtt'] }}
-                </span>
-              }
-            }
-            @else {
-              <p><span>Modelo:</span> {{ corte.nomeModelo }}</p>
-              <p><span>Lote:</span> {{ corte.loteFormatado }}</p>
-              <p><span>Data de corte:</span> {{ corte.dataDeCorte || '-' }}</p>
-            }            
-          </div>
-
-          <div class="coluna">
-            @if (corteSelecionado && corteSelecionado.id === corte.id) {
-              <label>Selecionar Enfestador: </label>
-                  <select [(ngModel)]="idEnfestador">
-                    <option [ngValue]="null">Selecionar enfestador</option>
-                    @for (enfestador of enfestadores; track enfestador.id) {
-                      <option [ngValue]="enfestador.id">{{enfestador.nome}}</option>
-                    }     
-                  </select>
-                  @if (erros['enfestadorAttError']) {
-                    <span class="erro">
-                      &#9888; {{ erros['enfestadorAttError'] }}
-                    </span>
-                  }
-              <label>Selecionar Cortador: </label>
-                  <select [(ngModel)]="idCortador">
-                    <option [ngValue]="null">Selecionar cortador</option>
-                    @for (cortador of cortadores; track cortador.id) {
-                      <option [ngValue]="cortador.id">{{cortador.nome}}</option>
-                    }                   
-                </select>
-              <label>Quantidade: </label>
-              <input type="number" [(ngModel)]="corteEdicao!.quantidadeTotal">
-              @if (erros['quantidadeAtt']) {
-                <span class="erro">
-                  &#9888; {{ erros['quantidadeAtt'] }}
-                </span>
-              }
-            }
-            @else {
-              <p><span>Enfestador:</span> {{ corte.enfestador?.nome || '(Pendente)' }}</p>
-              <p><span>Cortador:</span> {{ corte.cortador?.nome || '(Pendente)' }}</p>
-              <p><span>Quantidade: </span>{{corte?.quantidadeTotal}}</p>
-            }
-          </div>
-
-          <div class="coluna observacao">
-            <p><span>Observações</span></p>
-            <div class="box-observacao">
-               @if (corteSelecionado && corteSelecionado.id === corte.id) {
-                  <input type="text" [(ngModel)]="corteEdicao!.observacao" class="input-obs">
-               }
-               @else {
-                  {{ corte.observacao || '-' }}
-               }
-            </div>
-          </div>
-
-        </div>
-        <div class="expand-area" [class.ativo]="corteSelecionado?.id === corte.id">
-            <button class="btn btn-salvar" (click)="atualizarCorte()">Salvar</button>
-            <button class="btn btn-cancelar-acao" type="button" (click)="fecharModalCorte()">Cancelar</button>
-        </div>
-      </div>
-    }
-  </div>
+  @if (!cortesExibidos().length || falhou()) {
+    <app-estado-lista-component
+      [carregando]="carregando()"
+      [erro]="falhou()"
+      [mensagem]="mensagemVazia()"
+      (tentarDeNovo)="recarregar()"
+    />
+  }
 </div>

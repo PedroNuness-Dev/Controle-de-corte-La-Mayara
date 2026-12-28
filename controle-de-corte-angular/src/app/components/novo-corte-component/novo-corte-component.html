@@ -1,0 +1,62 @@
+<section aria-labelledby="titulo-novo-corte">
+  <h2 id="titulo-novo-corte">Novo corte</h2>
+
+  <form [formGroup]="formulario" (ngSubmit)="enviar()">
+    <div class="campos">
+      <app-campo-component class="largo" rotulo="Modelo" [controle]="campos.nomeModelo">
+        <input
+          type="text"
+          class="entrada"
+          placeholder="Nome do modelo"
+          formControlName="nomeModelo"
+        />
+      </app-campo-component>
+
+      <app-campo-component rotulo="Quantidade" [controle]="campos.quantidadeTotal">
+        <input
+          type="number"
+          class="entrada"
+          inputmode="numeric"
+          min="1"
+          placeholder="Total de peças"
+          formControlName="quantidadeTotal"
+        />
+      </app-campo-component>
+
+      <app-campo-component rotulo="Data de registro" [controle]="campos.dataDeRegistro">
+        <input type="date" class="entrada" formControlName="dataDeRegistro" />
+      </app-campo-component>
+
+      <app-campo-component class="largo" rotulo="Lote" [grupo]="true"
+        ><div class="opcoes">
+          <label class="opcao">
+            <input type="radio" value="atual" formControlName="tipoLote" />
+            Usar lote atual
+          </label>
+          <label class="opcao">
+            <input type="radio" value="novo" formControlName="tipoLote" />
+            Incrementar novo lote
+          </label>
+        </div></app-campo-component
+      >
+
+      <app-campo-component class="largo" rotulo="Observações">
+        <input type="text" class="entrada" placeholder="Opcional" formControlName="observacao" />
+      </app-campo-component>
+    </div>
+
+    <div class="acoes">
+      <button
+        type="button"
+        class="botao botao-secundario"
+        [disabled]="salvando()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+      <button type="submit" class="botao botao-primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</section>

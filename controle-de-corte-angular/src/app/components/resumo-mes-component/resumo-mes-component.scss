@@ -1,0 +1,82 @@
+@use 'responsivo' as *;
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+
+  @include a-partir-de-tablet {
+    grid-template-columns: 1.6fr repeat(4, 1fr);
+  }
+}
+
+div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 10px 4px;
+  text-align: center;
+
+  @include a-partir-de-tablet {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 12px;
+
+    & + div {
+      border-left: 1px solid var(--linha);
+    }
+  }
+}
+
+.total {
+  flex-direction: row-reverse;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--linha);
+
+  @include a-partir-de-tablet {
+    grid-column: auto;
+    border-bottom: 0;
+  }
+}
+
+dt {
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  @include a-partir-de-tablet {
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+}
+
+dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.pendente dd {
+  color: var(--status-pendente);
+}
+
+.enfestado dd {
+  color: var(--status-enfestado);
+}
+
+.cortado dd {
+  color: var(--status-cortado);
+}
+
+.cancelado dd {
+  color: var(--status-cancelado);
+}

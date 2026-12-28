@@ -1,0 +1,62 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConfirmacaoService } from '../../services/confirmacao/confirmacao-service';
+import { corteDeTeste } from '../../testes/corte-de-teste';
+import { ListaCortesComponent } from './lista-cortes-component';
+
+describe('ListaCortesComponent', () => {
+  let fixture: ComponentFixture<ListaCortesComponent>;
+  let servidor: HttpTestingController;
+  let confirmacao: ConfirmacaoService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    fixture = TestBed.createComponent(ListaCortesComponent);
+    fixture.componentRef.setInput('cortes', [
+      corteDeTeste({ id: 1 }),
+      corteDeTeste({ id: 2, nomeModelo: 'Body' }),
+    ]);
+    fixture.detectChanges();
+    servidor = TestBed.inject(HttpTestingController);
+    confirmacao = TestBed.inject(ConfirmacaoService);
+  });
+
+  function clicar(seletor: string): void {
+    fixture.nativeElement.querySelector(seletor).click();
+    fixture.detectChanges();
+  }
+
+  const excluirPrimeiro = () => {
+    clicar('.abrir-menu');
+    clicar('.menu .excluir');
+  };
+
+  const exclusoes = () => servidor.match(({ method }) => method === 'DELETE');
+
+  it('abre a edição somente no card escolhido', () => {
+    clicar('.abrir-menu');
+    clicar('.menu button');
+
+    expect(fixture.nativeElement.querySelectorAll('app-corte-edicao-component').length).toBe(1);
+  });
+
+  it('não exclui sem confirmação', async () => {
+    excluirPrimeiro();
+    confirmacao.responder(false);
+    await fixture.whenStable();
+
+    expect(exclusoes().length).toBe(0);
+  });
+
+  it('exclui depois de confirmar', async () => {
+    excluirPrimeiro();
+    confirmacao.responder(true);
+    await fixture.whenStable();
+
+    const [exclusao] = exclusoes();
+    expect(exclusao.request.url).toContain('/corte/1');
+  });
+});

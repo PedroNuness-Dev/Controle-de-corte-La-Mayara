@@ -1,0 +1,61 @@
+<form [formGroup]="formulario" (ngSubmit)="enviar()">
+  <div class="campos">
+    <app-campo-component class="largo" rotulo="Modelo" [controle]="campos.nomeModelo">
+      <input type="text" class="entrada" formControlName="nomeModelo" />
+    </app-campo-component>
+
+    <app-campo-component rotulo="Lote" [controle]="campos.loteFormatado">
+      <input type="text" class="entrada" formControlName="loteFormatado" />
+    </app-campo-component>
+
+    <app-campo-component rotulo="Quantidade" [controle]="campos.quantidadeTotal">
+      <input
+        type="number"
+        class="entrada"
+        inputmode="numeric"
+        min="1"
+        formControlName="quantidadeTotal"
+      />
+    </app-campo-component>
+
+    <app-campo-component rotulo="Enfestador" [controle]="campos.idEnfestador">
+      <select class="entrada" formControlName="idEnfestador">
+        <option [ngValue]="null">Selecionar enfestador</option>
+        @for (enfestador of opcoesEnfestador(); track enfestador.id) {
+          <option [ngValue]="enfestador.id">{{ enfestador.nome }}</option>
+        }
+      </select>
+    </app-campo-component>
+
+    <app-campo-component rotulo="Cortador" [controle]="campos.idCortador">
+      <select class="entrada" formControlName="idCortador">
+        <option [ngValue]="null">Selecionar cortador</option>
+        @for (cortador of opcoesCortador(); track cortador.id) {
+          <option [ngValue]="cortador.id">{{ cortador.nome }}</option>
+        }
+      </select>
+    </app-campo-component>
+
+    <app-campo-component rotulo="Data de corte" [controle]="campos.dataDeCorte">
+      <input type="date" class="entrada" formControlName="dataDeCorte" />
+    </app-campo-component>
+
+    <app-campo-component class="inteiro" rotulo="Observações">
+      <input type="text" class="entrada" formControlName="observacao" />
+    </app-campo-component>
+  </div>
+
+  <div class="acoes">
+    <button
+      type="button"
+      class="botao botao-secundario"
+      [disabled]="salvando()"
+      (click)="cancelar.emit()"
+    >
+      Cancelar
+    </button>
+    <button type="submit" class="botao botao-primario" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando...' : 'Salvar' }}
+    </button>
+  </div>
+</form>

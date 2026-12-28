@@ -1,0 +1,17 @@
+@for (corte of cortes(); track corte.id) {
+  <app-corte-card-component
+    [corte]="corte"
+    [cortadores]="cortadores()"
+    [enfestadores]="enfestadores()"
+    [recente]="corte.id === idRecente()"
+    [outroMes]="rotuloOutroMes(corte)"
+    [editando]="corte.id === idEmEdicao()"
+    [salvando]="salvando()"
+    (editar)="idEmEdicao.set(corte.id)"
+    (salvar)="salvar(corte, $event)"
+    (cancelarEdicao)="encerrarEdicao()"
+    (cancelarCorte)="cancelar(corte)"
+    (ativarCorte)="ativar(corte)"
+    (excluirCorte)="excluir(corte)"
+  />
+}
