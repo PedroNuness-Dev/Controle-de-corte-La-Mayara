@@ -54,7 +54,8 @@ O **Controle de Corte** resolve isso com um sistema dedicado que:
                     ┌──────────────────────────┐
                     │   Painel Angular          │
                     │  (home, cortes, histórico,│
-                    │   config, suporte, notas) │
+                    │   relatórios, config,     │
+                    │   suporte)                │
                     └────────────┬──────────────┘
                                  │ HTTP/REST
                                  ▼
@@ -87,8 +88,11 @@ Um corte nasce vinculado a um **lote** (numeração sequencial do ano) e evolui 
 - **Lombok** · **MapStruct** · **Maven**
 
 **Frontend**
-- **Angular 21** (standalone components)
+- **Angular 21** (standalone components, signals, rotas com lazy loading)
+- **Reactive Forms** — validação com mensagens por campo
 - **TypeScript** + **SCSS**
+- **Nunito** (Fontsource) e **Material Icons**, servidos pelo próprio projeto
+- Layout responsivo para computador, tablet e celular
 - **Vitest** — testes unitários
 
 **Infraestrutura**
@@ -127,9 +131,15 @@ Controle-de-Corte-La-Mayara/     # API REST (Spring Boot)
 └── src/main/resources/db/migration/ # scripts Flyway (V1...V4)
 
 controle-de-corte-angular/       # Painel web (Angular standalone)
+├── src/styles/                      # cores, espaçamentos, botões e campos compartilhados
 └── src/app/
-    ├── components/                  # home, content, historico, config, suporte, nota, sidebar
-    ├── services/                    # clients HTTP por domínio (corte, cortador, enfestador, lote, relatorio, suporte)
+    ├── components/                  # telas (home, content, historico, relatorio, config, suporte)
+    │                                # e peças reutilizáveis (navbar, abas, card e lista de cortes, campos, avisos, confirmação)
+    ├── services/                    # clients HTTP por domínio, avisos e confirmação
+    ├── interceptors/                # aviso na tela quando uma chamada à API falha
+    ├── validators/                  # validações dos formulários
+    ├── directives/                  # comportamento comum dos campos
+    ├── utils/                       # datas, texto e regras de exibição dos cortes
     └── interfaces/                  # tipagem dos DTOs consumidos da API
 
 application/                     # Orquestração de deploy
@@ -276,12 +286,16 @@ O script `atualizar-sistema.bat` automatiza o ciclo seguro de atualização do s
 
 ## Testes
 
-Os serviços centrais têm cobertura de testes unitários com **JUnit 5 + Mockito** no backend.
+Os serviços centrais têm cobertura de testes unitários com **JUnit 5 + Mockito** no backend. No frontend, os testes com **Vitest** cobrem os formulários, a lista de cortes, a gestão da equipe, os relatórios e os avisos de erro.
 
 ```bash
 # backend
 cd Controle-de-Corte-La-Mayara
 ./mvnw test
+
+# frontend
+cd controle-de-corte-angular
+npm test
 ```
 
 ## Licença
