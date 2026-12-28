@@ -1,0 +1,54 @@
+@use 'responsivo' as *;
+
+:host {
+  display: grid;
+  gap: 20px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.lote {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+
+  @include a-partir-de-tablet {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  @media (min-width: 1024px) {
+    grid-column: 1 / -1;
+  }
+
+  strong {
+    color: var(--marca);
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+}
+
+h2 {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.acoes {
+  display: grid;
+  gap: 10px;
+
+  @include a-partir-de-tablet {
+    display: flex;
+  }
+}

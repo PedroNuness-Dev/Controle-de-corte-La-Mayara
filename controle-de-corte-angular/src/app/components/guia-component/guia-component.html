@@ -1,0 +1,533 @@
+<nav aria-label="Assuntos do guia">
+  <button type="button" (click)="irPara(cortes)">Cortes</button>
+  <button type="button" (click)="irPara(equipe)">Cortadores e enfestadores</button>
+  <button type="button" (click)="irPara(lotes)">Lotes</button>
+  <button type="button" (click)="irPara(historico)">Histórico</button>
+  <button type="button" (click)="irPara(relatorios)">Relatórios</button>
+  <button type="button" (click)="irPara(duvidas)">Dúvidas gerais</button>
+</nav>
+
+<div class="assuntos">
+  <section #cortes>
+    <h2>Cortes</h2>
+    <details>
+      <summary>O que é um corte?</summary>
+      <div class="resposta">
+        <p>
+          O corte é o registro central do sistema: representa a peça ou conjunto que será
+          processado. Cada corte guarda nome do modelo, quantidade total, lote, data de registro,
+          data de corte, cortador, enfestador e observações. É a partir dele que todo o
+          acompanhamento de produção é feito.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como cadastrar um corte?</summary>
+      <div class="resposta">
+        <p>
+          Utilize o botão <strong>Adicionar corte</strong> em qualquer tela de cortes atuais. No
+          cadastro, informe o nome do modelo, a quantidade total e a data de registro (obrigatória).
+          Você também escolhe se o corte usa o <strong>lote atual</strong> ou se deve
+          <strong>incrementar um novo lote</strong> antes de ser salvo.
+        </p>
+        <p class="nota">
+          A data de registro não pode ser alterada depois. É ela que o sistema usa para localizar o
+          corte no mês correto.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como editar um corte existente?</summary>
+      <div class="resposta">
+        <p>
+          Abra o menu de opções do card (ícone de três pontinhos), escolha <strong>Editar</strong> e
+          ajuste os campos necessários. As regras de validação são:
+        </p>
+        <ul>
+          <li>O <strong>lote</strong> deve conter apenas números e uma barra "/".</li>
+          <li>O <strong>nome do modelo</strong> é obrigatório.</li>
+          <li>A <strong>quantidade</strong> é obrigatória e deve ser maior que zero.</li>
+          <li>
+            Para vincular um <strong>cortador</strong>, é necessário já ter um
+            <strong>enfestador</strong> selecionado e informar a <strong>data de corte</strong>.
+          </li>
+        </ul>
+        <p class="nota">
+          Essa última regra garante que o fluxo de produção seja respeitado: primeiro o enfestador,
+          depois o cortador.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>O que significam os status de um corte?</summary>
+      <div class="resposta">
+        <p>
+          Cada corte percorre um fluxo de status, indicado tanto no texto quanto na cor do card:
+        </p>
+        <ul>
+          <li class="ponto pendente">
+            <strong>Pendente</strong> — corte recém-cadastrado, ainda sem enfestador ou cortador
+            vinculado.
+          </li>
+          <li class="ponto enfestado">
+            <strong>Enfestado</strong> — já possui um enfestador responsável vinculado.
+          </li>
+          <li class="ponto cortado">
+            <strong>Cortado</strong> — possui cortador e data de corte definidos; etapa concluída.
+          </li>
+          <li class="ponto cancelado">
+            <strong>Cancelado</strong> — corte cancelado. Pode ser reativado a qualquer momento pelo
+            menu de opções do card.
+          </li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Como cancelar, reativar ou excluir um corte?</summary>
+      <div class="resposta">
+        <p>
+          No menu de opções do card (ícone de três pontinhos) você encontra as ações disponíveis.
+          <strong>Cancelar corte</strong> apenas muda o status para "Cancelado", mantendo o registro
+          e permitindo reativação posterior através da opção <strong>Ativar corte</strong>. Já
+          <strong>Excluir corte</strong> remove o registro permanentemente, depois de uma
+          confirmação.
+        </p>
+        <p class="nota">
+          Excluir um corte não pode ser desfeito. Se houver dúvida, prefira cancelar: o registro é
+          mantido e pode ser reativado.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como buscar um corte específico?</summary>
+      <div class="resposta">
+        <p>
+          Digite o nome do modelo ou o número do lote no campo de busca no topo da tela de cortes e
+          pressione <kbd>Enter</kbd>. Enquanto você digita, o campo mostra a dica "Enter ↵"
+          lembrando que a busca só é feita ao confirmar.
+        </p>
+        <ul>
+          <li>
+            Para voltar à lista completa, clique no <strong>X</strong> dentro do campo (ou apague o
+            texto e pressione <kbd>Enter</kbd>).
+          </li>
+          <li>
+            A busca considera apenas o mês atual. Para consultar outros meses, use o
+            <strong>Histórico</strong>.
+          </li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Quais são as telas de cortes?</summary>
+      <div class="resposta">
+        <p>A área de cortes atuais é dividida em quatro visões:</p>
+        <ul>
+          <li><strong>Geral</strong> — visão completa, com cortes de todos os status.</li>
+          <li>
+            <strong>Pendentes</strong>, <strong>Enfestados</strong> e <strong>Cortados</strong> —
+            mostram apenas os cortes daquele status.
+          </li>
+        </ul>
+        <p>
+          Todas elas têm o mesmo cabeçalho, a mesma busca e o mesmo botão
+          <strong>Adicionar corte</strong>.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Por que aparecem cortes de outros meses na lista?</summary>
+      <div class="resposta">
+        <p>
+          As telas de cortes atuais mostram o mês corrente, mas cortes ainda
+          <strong>Pendentes</strong> ou <strong>Enfestados</strong> continuam na lista mesmo depois
+          de virar o mês, até serem cortados ou cancelados. Assim nenhuma produção em andamento é
+          esquecida.
+        </p>
+        <p>
+          Para diferenciá-los, o card ganha um selo âmbar acima do nome do modelo indicando o mês de
+          origem. A faixa colorida do card continua mostrando o status, o lote e a data de registro.
+        </p>
+        <ul>
+          <li>
+            <strong>Mês anterior: setembro</strong>: o corte foi registrado no mês imediatamente
+            anterior ao atual.
+          </li>
+          <li>
+            <strong>De julho de 2026</strong>: o corte é mais antigo; o selo mostra o mês e o ano de
+            origem.
+          </li>
+        </ul>
+        <p class="nota">
+          Ao carregar a lista, esses cortes de outros meses aparecem primeiro, por serem os mais
+          antigos e, provavelmente, os mais urgentes. Cortes já <strong>Cortados</strong> ou
+          <strong>Cancelados</strong> ficam apenas no mês em que foram registrados e podem ser
+          consultados no Histórico.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>O que é o selo "Adicionado agora"?</summary>
+      <div class="resposta">
+        <p>
+          Logo depois de cadastrar um corte, ele aparece no topo da lista com o selo "Adicionado
+          agora", com todas as opções do card (editar, cancelar, excluir). Serve para você conferir
+          rapidamente o que acabou de registrar e corrigir algo, se preciso. Ele permanece ali até
+          você trocar de aba ou de tela, ou cadastrar outro corte.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>O que mostra o cabeçalho da tela de cortes?</summary>
+      <div class="resposta">
+        <ul>
+          <li>
+            <strong>Abas</strong> — alternam entre as visões Geral, Pendentes, Enfestados e
+            Cortados; a atual fica em rosa.
+          </li>
+          <li>
+            <strong>Lote atual</strong> — o lote vigente, usado quando você escolhe "Usar lote
+            atual" ao cadastrar um corte.
+          </li>
+          <li><strong>Data de hoje</strong> — dia, mês, dia da semana e ano.</li>
+          <li>
+            <strong>Estatísticas do mês</strong> — o total de cortes e a quantidade em cada status
+            (Pendentes, Enfestados, Cortados e Cancelados). Os números se atualizam sempre que você
+            adiciona, edita, cancela ou exclui um corte.
+          </li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section #equipe>
+    <h2>Cortadores e enfestadores</h2>
+    <details>
+      <summary>O que faz cada um?</summary>
+      <div class="resposta">
+        <p>
+          O <strong>enfestador</strong> organiza o material antes do corte, preparando camadas e
+          cores. O <strong>cortador</strong> executa o corte, que é a última etapa.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como cadastrar alguém?</summary>
+      <div class="resposta">
+        <p>
+          Na aba <strong>Gerenciar</strong>, digite o nome no quadro de cortadores ou de
+          enfestadores e clique em <strong>Cadastrar</strong>. A pessoa já aparece na lista de
+          seleção ao editar um corte.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como vincular uma pessoa a um corte?</summary>
+      <div class="resposta">
+        <p>
+          Edite o corte e selecione o enfestador ou o cortador. Com um enfestador, o corte passa
+          para "Enfestado".
+        </p>
+        <p class="nota">
+          Para vincular um cortador, o corte precisa ter um enfestador e a data de corte.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como corrigir um nome?</summary>
+      <div class="resposta">
+        <p>
+          Clique no lápis ao lado da pessoa, altere o nome e pressione <kbd>Enter</kbd> ou clique em
+          <strong>Salvar</strong>. <kbd>Esc</kbd> cancela a edição.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>O que acontece ao inativar uma pessoa?</summary>
+      <div class="resposta">
+        <p>
+          Ela sai da lista de seleção dos cortes e vai para <strong>Inativos</strong>, no fim do
+          quadro. Os cortes já registrados com ela não mudam. Para trazê-la de volta, abra
+          <strong>Inativos</strong> e clique em <strong>Reativar</strong>.
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <section #lotes>
+    <h2>Lotes</h2>
+    <details>
+      <summary>O que é um lote?</summary>
+      <div class="resposta">
+        <p>
+          Um lote agrupa cortes relacionados que serão produzidos juntos, no formato "número/ano"
+          (por exemplo, 12/2026), facilitando o controle e a rastreabilidade da produção.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como criar e gerenciar lotes?</summary>
+      <div class="resposta">
+        <p>
+          O lote é gerenciado automaticamente pelo sistema através do "lote atual", exibido no topo
+          da tela de cortes. Ao cadastrar um novo corte, você escolhe entre reutilizar esse lote ou
+          incrementá-lo para iniciar um novo grupo de produção.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>
+        Qual a diferença entre "usar lote atual" e "incrementar novo lote" ao cadastrar um corte?
+      </summary>
+      <div class="resposta">
+        <ul>
+          <li>
+            <strong>Usar lote atual</strong> — o corte é salvo com o valor do lote vigente, sem
+            alterá-lo. Ideal para agrupar vários cortes no mesmo lote.
+          </li>
+          <li>
+            <strong>Incrementar novo lote</strong> — o sistema avança o lote atual automaticamente
+            antes de salvar, e o novo corte já é registrado com esse novo valor.
+          </li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Como ajustar o lote manualmente?</summary>
+      <div class="resposta">
+        <p>
+          Na aba <strong>Gerenciar</strong>, use <strong>Incrementar lote</strong> para avançar o
+          número em um, útil ao iniciar um novo grupo de produção fora do cadastro de cortes.
+          <strong>Decrementar lote</strong> desfaz um incremento feito por engano. As duas ações
+          pedem confirmação.
+        </p>
+        <p class="nota">
+          Os próximos cortes cadastrados com "Usar lote atual" passam a receber o novo valor do
+          lote.
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <section #historico>
+    <h2>Histórico</h2>
+    <details>
+      <summary>Como funciona o histórico?</summary>
+      <div class="resposta">
+        <p>
+          O sistema se baseia na data de registro dos cortes, definida no momento do cadastro, para
+          organizar e exibir os resultados por mês.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como pesquisar?</summary>
+      <div class="resposta">
+        <p>Na tela de histórico, selecione o mês desejado e clique em <strong>Buscar</strong>.</p>
+        <p class="nota">Se nenhum mês for selecionado, o sistema busca o mês atual.</p>
+      </div>
+    </details>
+    <details>
+      <summary>O que posso fazer na tela de histórico?</summary>
+      <div class="resposta">
+        <p>
+          As funcionalidades principais do sistema também estão disponíveis na tela de histórico,
+          podendo editar, cancelar, reativar e excluir um corte selecionado, da mesma forma que na
+          tela de cortes atuais.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como identifico rapidamente quando um corte foi registrado?</summary>
+      <div class="resposta">
+        <p>
+          Cada card de corte mostra a data de registro na faixa colorida, junto do status e do lote,
+          permitindo identificá-la de forma imediata sem precisar abrir o modo de edição.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como filtrar os cortes de um mês?</summary>
+      <div class="resposta">
+        <p>Depois de buscar um mês, aparece uma barra de filtros acima da lista:</p>
+        <ul>
+          <li>
+            <strong>Botões de status</strong> — Todos, Pendentes, Enfestados, Cortados e Cancelados.
+            Cada um mostra quantos cortes aparecerão ao clicar nele.
+          </li>
+          <li>
+            <strong>Campo "Filtrar por nome ou lote"</strong> — filtra enquanto você digita,
+            ignorando maiúsculas e acentos. Digitar <em>1/2026</em> já encontra o lote
+            <em>01/2026</em>. O X limpa o campo.
+          </li>
+          <li>
+            <strong>Combinação</strong> — o status e o texto funcionam juntos, e os números dos
+            botões acompanham o texto digitado.
+          </li>
+          <li>
+            <strong>Contagem e limpeza</strong> — com filtro ativo, o título dos resultados mostra
+            algo como "3 de 12 cortes" e aparece o botão <strong>Limpar filtros</strong>. Se nada
+            corresponder, uma mensagem avisa e oferece o mesmo botão.
+          </li>
+        </ul>
+        <p class="nota">
+          Os filtros são aplicados na hora, sobre os cortes já carregados, sem nova consulta ao
+          sistema. Ao buscar outro mês eles são zerados; ao editar, cancelar ou excluir um corte,
+          são mantidos.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Por que não consigo escolher um mês futuro?</summary>
+      <div class="resposta">
+        <p>
+          O histórico consulta apenas até o mês atual. O seletor de mês não permite escolher meses
+          futuros e, se um mês futuro for digitado manualmente, o botão <strong>Buscar</strong> fica
+          desabilitado.
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <section #relatorios>
+    <h2>Relatórios</h2>
+    <details>
+      <summary>O que é o relatório de cortes?</summary>
+      <div class="resposta">
+        <p>
+          É um documento em PDF que resume a produção de um período escolhido por você. Ele reúne o
+          total de peças, a quantidade de cortes em cada status e o desempenho de cada cortador e
+          enfestador, sendo ideal para conferência, fechamento de período e impressão.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como gerar um relatório?</summary>
+      <div class="resposta">
+        <p>
+          Acesse a tela <strong>Relatórios</strong> no menu, informe a
+          <strong>Data inicial</strong> e a <strong>Data final</strong> e escolha uma das opções:
+          <strong>Visualizar</strong> abre o PDF na própria tela, sem baixar nada, e
+          <strong>Baixar PDF</strong> salva o arquivo no seu dispositivo. Ao abrir a tela, o período
+          já vem preenchido do primeiro dia do mês atual até hoje.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Posso baixar o relatório depois de visualizá-lo?</summary>
+      <div class="resposta">
+        <p>
+          Sim. Com a pré-visualização aberta, o botão <strong>Baixar PDF</strong> reaproveita o
+          relatório que já foi gerado, sem precisar consultar o sistema novamente. Use
+          <strong>Fechar</strong> para esconder a pré-visualização. O arquivo baixado leva o período
+          no nome, por exemplo: <em>relatorio-cortes_2026-09-01_a_2026-10-08.pdf</em>.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>O que aparece no relatório?</summary>
+      <div class="resposta">
+        <p>O PDF é organizado em blocos:</p>
+        <ul>
+          <li>
+            <strong>Peças no período</strong> — soma da quantidade de peças dos cortes do período.
+          </li>
+          <li>
+            <strong>Resumo por status</strong> — total de cortes e quantos estão
+            <strong>Pendentes</strong>, <strong>Enfestados</strong>, <strong>Cortados</strong> e
+            <strong>Cancelados</strong>, cada um com seu percentual.
+          </li>
+          <li>
+            <strong>Barra de distribuição</strong> — uma barra colorida que mostra, de forma visual,
+            a proporção de cada status.
+          </li>
+          <li>
+            <strong>Cortadores e enfestadores</strong> — quantos cortes cada pessoa realizou e sua
+            participação (%) no total, separados entre <strong>ativos</strong> e
+            <strong>inativos</strong>.
+          </li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Por que a soma das participações pode ficar abaixo de 100%?</summary>
+      <div class="resposta">
+        <p>
+          A participação de cada pessoa é calculada sobre o total de cortes do período. Cortes
+          <strong>pendentes</strong> ainda não têm cortador, e cortes pendentes ou cancelados podem
+          não ter enfestador. Esses cortes entram no total, mas não pertencem a nenhuma pessoa, por
+          isso a soma pode ficar abaixo de 100%.
+        </p>
+        <p class="nota">Isso é esperado e não indica erro.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Quais períodos são aceitos?</summary>
+      <div class="resposta">
+        <p>
+          Basta que as duas datas estejam preenchidas e que a
+          <strong>data inicial não seja maior que a final</strong>. Caso contrário, o sistema avisa
+          e não gera o relatório. Assim como no histórico, o período é baseado na data de registro
+          dos cortes.
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <section #duvidas>
+    <h2>Dúvidas gerais</h2>
+    <details>
+      <summary>Como funciona o sistema?</summary>
+      <div class="resposta">
+        <p>
+          O sistema controla corte, cortadores, enfestadores e lotes para melhorar a eficiência e o
+          rastreamento da produção, do cadastro do corte até sua conclusão.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Onde posso ver o histórico?</summary>
+      <div class="resposta">
+        <p>
+          Abra a tela <strong>Histórico</strong> para ver registros anteriores e o status de
+          processos concluídos, organizados por mês.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>O que significam os números no topo da tela de cortes?</summary>
+      <div class="resposta">
+        <p>
+          São as estatísticas do mês atual: o total de cortes e a quantidade em cada status
+          (Pendentes, Enfestados, Cortados e Cancelados). Eles se atualizam automaticamente sempre
+          que um corte é adicionado, editado, cancelado ou excluído.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Existem atalhos de teclado?</summary>
+      <div class="resposta">
+        <ul>
+          <li>
+            <kbd>Enter</kbd> no campo de busca da tela de cortes — realiza a busca por nome ou lote.
+          </li>
+          <li>
+            <kbd>Enter</kbd> ao editar o nome de um cortador ou enfestador — salva o novo nome.
+          </li>
+          <li><kbd>Esc</kbd> — fecha a janela de confirmação e sai do modo de edição.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Posso desfazer uma exclusão?</summary>
+      <div class="resposta">
+        <p>
+          Depende do que foi excluído. <strong>Cortadores e enfestadores</strong> inativados podem
+          ser reativados na aba <strong>Gerenciar</strong>. Já um <strong>corte excluído</strong> é
+          removido permanentemente e não pode ser recuperado. Na dúvida, use
+          <strong>Cancelar corte</strong>, que mantém o registro.
+        </p>
+      </div>
+    </details>
+  </section>
+</div>

@@ -1,46 +1,83 @@
 import { Routes } from '@angular/router';
-import { ContentComponent } from './components/content-component/content-component';
-import { HistoricoComponent } from './components/historico-component/historico-component';
-import { ConfigComponent } from './components/config-component/config-component';
 import { HomeComponent } from './components/home-component/home-component';
-import { SuporteComponent } from './components/suporte-component/suporte-component';
-import { NotaComponent } from './components/nota-component/nota-component';
 import { MainLayoutComponent } from './components/main-layout-component/main-layout-component';
-import { RelatorioComponent } from './components/relatorio-component/relatorio-component';
 
 export const routes: Routes = [
   {
-    path: "",
-    component: HomeComponent
+    path: '',
+    pathMatch: 'full',
+    component: HomeComponent,
   },
   {
-    path: "",
+    path: '',
     component: MainLayoutComponent,
     children: [
-        { 
-            path: "cortes/:tipo",
-            component: ContentComponent 
-        },
-        { 
-            path: "historico", 
-            component: HistoricoComponent 
-        },
-        { 
-            path: "configuracoes", 
-            component: ConfigComponent 
-        },
-        { 
-            path: "suporte", 
-            component: SuporteComponent 
-        },
-        { 
-            path: "nota", 
-            component: NotaComponent 
-        },
-        {
-            path:"relatorios",
-            component: RelatorioComponent
-        }
-    ]
-  }
+      {
+        path: 'cortes',
+        pathMatch: 'full',
+        redirectTo: 'cortes/Geral',
+      },
+      {
+        path: 'cortes/:tipo',
+        loadComponent: () =>
+          import('./components/content-component/content-component').then(
+            (m) => m.ContentComponent,
+          ),
+      },
+      {
+        path: 'historico',
+        loadComponent: () =>
+          import('./components/historico-component/historico-component').then(
+            (m) => m.HistoricoComponent,
+          ),
+      },
+      {
+        path: 'configuracoes',
+        loadComponent: () =>
+          import('./components/config-component/config-component').then((m) => m.ConfigComponent),
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'gerenciar',
+          },
+          {
+            path: 'gerenciar',
+            loadComponent: () =>
+              import('./components/gerenciar-component/gerenciar-component').then(
+                (m) => m.GerenciarComponent,
+              ),
+          },
+          {
+            path: 'guia',
+            loadComponent: () =>
+              import('./components/guia-component/guia-component').then((m) => m.GuiaComponent),
+          },
+        ],
+      },
+      {
+        path: 'suporte',
+        loadComponent: () =>
+          import('./components/suporte-component/suporte-component').then(
+            (m) => m.SuporteComponent,
+          ),
+      },
+      {
+        path: 'nota',
+        loadComponent: () =>
+          import('./components/nota-component/nota-component').then((m) => m.NotaComponent),
+      },
+      {
+        path: 'relatorios',
+        loadComponent: () =>
+          import('./components/relatorio-component/relatorio-component').then(
+            (m) => m.RelatorioComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];

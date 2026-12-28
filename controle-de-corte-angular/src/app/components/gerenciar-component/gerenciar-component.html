@@ -1,0 +1,29 @@
+<section class="lote" aria-labelledby="titulo-lote">
+  <div>
+    <h2 id="titulo-lote">Lote atual</h2>
+    <strong>{{ loteAtual() || '–' }}</strong>
+  </div>
+  <div class="acoes">
+    <button
+      type="button"
+      class="botao botao-secundario"
+      [disabled]="!loteAtual() || ocupado()"
+      (click)="decrementar()"
+    >
+      <span class="material-icons-outlined" aria-hidden="true">remove</span>
+      Decrementar lote
+    </button>
+    <button
+      type="button"
+      class="botao botao-primario"
+      [disabled]="!loteAtual() || ocupado()"
+      (click)="incrementar()"
+    >
+      <span class="material-icons-outlined" aria-hidden="true">add</span>
+      Incrementar lote
+    </button>
+  </div>
+</section>
+
+<app-equipe-component titulo="Cortadores" funcao="cortador" />
+<app-equipe-component titulo="Enfestadores" funcao="enfestador" />

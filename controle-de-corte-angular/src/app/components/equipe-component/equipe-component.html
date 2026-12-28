@@ -1,0 +1,62 @@
+<h2>
+  {{ titulo() }}
+  @if (ativos().length) {
+    <span class="total">{{ ativos().length }}</span>
+  }
+</h2>
+
+<form [formGroup]="formulario" (ngSubmit)="cadastrar()">
+  <app-campo-component [rotulo]="'Novo ' + funcao()" [controle]="novoNome">
+    <input
+      type="text"
+      class="entrada"
+      autocomplete="off"
+      placeholder="Nome"
+      formControlName="nome"
+    />
+  </app-campo-component>
+  <button type="submit" class="botao botao-primario" [disabled]="ocupado()">Cadastrar</button>
+</form>
+
+@if (ativos().length) {
+  <ul>
+    @for (pessoa of ativos(); track pessoa.id) {
+      <li>
+        <app-pessoa-component
+          [pessoa]="pessoa"
+          [ocupado]="ocupado()"
+          (renomear)="renomear(pessoa, $event)"
+          (inativar)="inativar(pessoa)"
+        />
+      </li>
+    }
+  </ul>
+}
+@if (!ativos().length || falhou()) {
+  <app-estado-lista-component
+    [assunto]="titulo().toLowerCase()"
+    [carregando]="carregando()"
+    [erro]="falhou()"
+    [mensagem]="'Nenhum ' + funcao() + ' ativo. Cadastre o primeiro acima.'"
+    (tentarDeNovo)="carregar()"
+  />
+}
+
+@if (inativos().length) {
+  <details>
+    <summary>Inativos ({{ inativos().length }})</summary>
+    <ul>
+      @for (pessoa of inativos(); track pessoa.id) {
+        <li>
+          <app-pessoa-component
+            [inativa]="true"
+            [pessoa]="pessoa"
+            [ocupado]="ocupado()"
+            (renomear)="renomear(pessoa, $event)"
+            (reativar)="reativar(pessoa)"
+          />
+        </li>
+      }
+    </ul>
+  </details>
+}

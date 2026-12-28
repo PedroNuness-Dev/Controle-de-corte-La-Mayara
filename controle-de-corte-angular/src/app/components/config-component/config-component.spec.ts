@@ -1,22 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ConfigComponent } from './config-component';
 
 describe('ConfigComponent', () => {
-  let component: ConfigComponent;
-  let fixture: ComponentFixture<ConfigComponent>;
+  it('separa o gerenciamento do guia de uso', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(ConfigComponent);
+    fixture.detectChanges();
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ConfigComponent],
-    }).compileComponents();
+    const abas = [...fixture.nativeElement.querySelectorAll('nav a')];
 
-    fixture = TestBed.createComponent(ConfigComponent);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(abas.map((aba: HTMLAnchorElement) => aba.getAttribute('href'))).toEqual([
+      '/configuracoes/gerenciar',
+      '/configuracoes/guia',
+    ]);
   });
 });

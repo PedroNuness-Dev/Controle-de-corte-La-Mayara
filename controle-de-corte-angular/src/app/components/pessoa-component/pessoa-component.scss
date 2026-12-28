@@ -1,0 +1,72 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--marca-suave);
+  font-size: 1.375rem;
+}
+
+.dados {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+
+  strong {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--tinta-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+.icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--marca-suave);
+    color: var(--marca);
+  }
+
+  .material-icons-outlined {
+    font-size: 21px;
+  }
+}
+
+form {
+  flex: 1;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 0;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
