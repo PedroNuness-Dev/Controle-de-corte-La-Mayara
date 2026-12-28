@@ -1,0 +1,56 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.icone {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  translate: 0 -50%;
+  color: var(--tinta-suave);
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.entrada {
+  padding-left: 40px;
+
+  &:not(:placeholder-shown) {
+    padding-right: 112px;
+  }
+}
+
+.acoes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.dica {
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--marca);
+  }
+
+  .material-icons-outlined {
+    font-size: 20px;
+  }
+}

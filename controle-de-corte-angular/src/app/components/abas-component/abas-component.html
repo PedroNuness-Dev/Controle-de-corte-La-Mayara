@@ -1,0 +1,7 @@
+<nav [attr.aria-label]="rotulo()">
+  @for (aba of abas(); track aba.rota) {
+    <a [routerLink]="aba.rota" routerLinkActive="ativa" ariaCurrentWhenActive="page">
+      {{ aba.rotulo }}
+    </a>
+  }
+</nav>

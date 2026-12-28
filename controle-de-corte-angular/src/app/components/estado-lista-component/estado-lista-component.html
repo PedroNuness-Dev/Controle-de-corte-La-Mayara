@@ -1,0 +1,14 @@
+@if (carregando()) {
+  <p role="status">
+    <span class="giro" aria-hidden="true"></span>
+    Carregando {{ assunto() }}...
+  </p>
+} @else if (erro()) {
+  <p role="alert">Não foi possível carregar os {{ assunto() }}.</p>
+  <button type="button" class="botao botao-secundario" (click)="tentarDeNovo.emit()">
+    Tentar de novo
+  </button>
+} @else {
+  <p>{{ mensagem() }}</p>
+  <ng-content />
+}

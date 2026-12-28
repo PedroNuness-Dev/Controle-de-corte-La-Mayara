@@ -1,0 +1,23 @@
+<span class="material-icons-outlined icone" aria-hidden="true">search</span>
+<input
+  #campo
+  type="text"
+  class="entrada"
+  autocomplete="off"
+  enterkeyhint="search"
+  [attr.aria-label]="rotulo()"
+  [placeholder]="rotulo()"
+  [(ngModel)]="termo"
+  (keydown.enter)="confirmar.emit()"
+/>
+
+@if (termo()) {
+  <div class="acoes">
+    @if (confirmaComEnter()) {
+      <span class="dica">Enter ↵</span>
+    }
+    <button type="button" aria-label="Limpar busca" (click)="limpar(campo)">
+      <span class="material-icons-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+}

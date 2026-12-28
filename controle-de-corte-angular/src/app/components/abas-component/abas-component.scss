@@ -1,0 +1,47 @@
+@use 'responsivo' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+nav {
+  display: flex;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px;
+  scrollbar-width: none;
+
+  @include a-partir-de-tablet {
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    flex: 1 0 auto;
+    padding: 11px 8px;
+    border-bottom: 3px solid var(--linha);
+    color: var(--tinta-suave);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    @include a-partir-de-tablet {
+      flex: 0 0 auto;
+      padding-inline: 13px;
+    }
+
+    &:hover {
+      color: var(--marca);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    &.ativa {
+      border-color: var(--marca);
+      color: var(--marca);
+    }
+  }
+}

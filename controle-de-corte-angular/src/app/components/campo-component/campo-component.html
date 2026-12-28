@@ -1,0 +1,20 @@
+<ng-template #conteudo><ng-content /></ng-template>
+
+@if (grupo()) {
+  <fieldset>
+    <legend class="rotulo">{{ rotulo() }}</legend>
+    <ng-container [ngTemplateOutlet]="conteudo" />
+  </fieldset>
+} @else {
+  <label>
+    <span class="rotulo">{{ rotulo() }}</span>
+    <ng-container [ngTemplateOutlet]="conteudo" />
+  </label>
+}
+
+@if (erro; as mensagem) {
+  <p class="mensagem-erro" role="alert">
+    <span class="material-icons-outlined" aria-hidden="true">error_outline</span>
+    {{ mensagem }}
+  </p>
+}
