@@ -1,8 +1,5 @@
-<div class="container"> <!--HTML do app.html-->
+<app-navbar-component />
 
-    <app-sidebar-component class="sidebar"/>
-
-    <div class="content" #contentRef>
-        <router-outlet></router-outlet>
-    </div>
-</div>
+<main>
+  <router-outlet />
+</main>
