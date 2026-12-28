@@ -1,128 +1,60 @@
-<main>
-    <div class="hero-header">
-        <div class="icon-suporte">
-            <span class="material-icons-outlined">support_agent</span>
+<div class="pagina">
+  <app-cabecalho-component titulo="Suporte">
+    <p descricao>Conte o que está acontecendo e resolvemos o mais breve possível</p>
+  </app-cabecalho-component>
+
+  <div class="colunas">
+    <form [formGroup]="formulario" (ngSubmit)="enviar()">
+      <app-campo-component rotulo="Assunto" [controle]="campos.titulo">
+        <select class="entrada" formControlName="titulo">
+          <option value="">Selecionar assunto</option>
+          @for (assunto of assuntos; track assunto) {
+            <option [value]="assunto">{{ assunto }}</option>
+          }
+        </select>
+      </app-campo-component>
+
+      <app-campo-component rotulo="Prioridade" [grupo]="true" [controle]="campos.prioridade">
+        <div class="prioridades">
+          @for (prioridade of prioridades; track prioridade.valor) {
+            <label class="opcao">
+              <input type="radio" [value]="prioridade.valor" formControlName="prioridade" />
+              {{ prioridade.rotulo }}
+            </label>
+          }
         </div>
-        <div>
-            <h1>Suporte</h1>
-            <span class="span-style">Relate o que está acontecendo que resolveremos o mais breve possível!</span>
-        </div>
-    </div>
+      </app-campo-component>
 
-    <div class="hero-grid">
-        <div class="card-info">
-            <h3>Como funciona</h3>
-            <div class="info-item">
-                <span class="material-icons-outlined">edit_note</span>
-                <div>
-                    <strong>Descreva o problema</strong>
-                    <p>Selecione o assunto e conte com detalhes o que está acontecendo.</p>
-                </div>
-            </div>
-            <div class="info-item">
-                <span class="material-icons-outlined">send</span>
-                <div>
-                    <strong>Envie a mensagem</strong>
-                    <p>Nossa equipe recebe sua solicitação em tempo real.</p>
-                </div>
-            </div>
-            <div class="info-item">
-                <span class="material-icons-outlined">schedule</span>
-                <div>
-                    <strong>Aguarde o retorno</strong>
-                    <p>Normalmente respondemos em até 24 horas úteis.</p>
-                </div>
-            </div>
-        </div>
+      <app-campo-component rotulo="Detalhes" [controle]="campos.texto">
+        <textarea
+          class="entrada"
+          placeholder="O que você estava fazendo e o que apareceu na tela?"
+          formControlName="texto"
+        ></textarea>
+      </app-campo-component>
 
-        <div class="card-form">
-            <div class="content">
-                <div class="campo">
-                    <label class="span-style">
-                        <span class="material-icons-outlined label-icon">topic</span>
-                        Selecione um assunto para o motivo do contato:
-                    </label>
-                    <select [(ngModel)]="opcaoSelecionada">
-                        <option value="">Selecionar...</option>
-                        @for (assunto of assuntos; track $index) {
-                            <option [value]="assunto">{{assunto}}</option>
-                        }
-                    </select>
-                </div>
+      <button type="submit" class="botao botao-primario" [disabled]="enviando()">
+        <span class="material-icons-outlined" aria-hidden="true">send</span>
+        {{ enviando() ? 'Enviando...' : 'Enviar' }}
+      </button>
+    </form>
 
-                <div class="campo">
-                    <label class="span-style">
-                        <span class="material-icons-outlined label-icon">flag</span>
-                        Qual a prioridade desse chamado?
-                    </label>
-                    <div class="prioridade-grupo">
-                        @for (opcao of prioridades; track opcao.valor) {
-                            <button
-                                type="button"
-                                class="chip-prioridade chip-{{ opcao.valor.toLowerCase() }}"
-                                [class.selecionada]="prioridadeSelecionada === opcao.valor"
-                                (click)="selecionarPrioridade(opcao.valor)">
-                                <span class="material-icons-outlined">{{ opcao.icone }}</span>
-                                {{ opcao.label }}
-                            </button>
-                        }
-                    </div>
-                </div>
-
-                <div class="campo">
-                    <label class="span-style">
-                        <span class="material-icons-outlined label-icon">description</span>
-                        Agora descreva com mais detalhes:
-                    </label>
-                    <textarea placeholder="Digite os detalhes aqui" [(ngModel)]="textoParaMandar"></textarea>
-                </div>
-
-                <button
-                    class="btn-enviar"
-                    (click)="enviarSuporte()"
-                    [disabled]="telaCarregadandoModal">
-
-                    @if (telaCarregadandoModal) {
-                        <span class="spinner-btn"></span>
-                        <span>Enviando...</span>
-                    }
-                    @else {
-                        <span class="material-icons-outlined">send</span>
-                        <span>Enviar</span>
-                    }
-                </button>
-
-                @if (messageErro) {
-                    <span class="erro-message">
-                        <span class="material-icons-outlined">error_outline</span>
-                        É necessário selecionar assunto, prioridade e descrever o problema!
-                    </span>
-                }
-
-                @if(modalSucesso){
-                    <div class="success-box">
-                        <span class="message-success">
-                            <span class="material-icons-outlined">check_circle</span>
-                            Mensagem enviada com sucesso!
-                        </span>
-                        <span class="message-success-detail">
-                            Em breve retornaremos com novidades.
-                        </span>
-                    </div>
-                }
-
-                @if(modalfailure){
-                    <div class="failure-box">
-                        <span class="failure-success">
-                            <span class="material-icons-outlined">cancel</span>
-                            Erro ao enviar mensagem!
-                        </span>
-                        <span class="failure-success-detail">
-                            Verifique sua conexão a internet
-                        </span>
-                    </div>
-                }
-            </div>
-        </div>
-    </div>
-</main>
+    <aside aria-labelledby="titulo-como-funciona">
+      <h2 id="titulo-como-funciona">Como funciona</h2>
+      <ol>
+        <li>
+          <strong>Descreva o problema</strong>
+          Escolha o assunto e conte os detalhes.
+        </li>
+        <li>
+          <strong>Envie a mensagem</strong>
+          Nossa equipe recebe a solicitação na hora.
+        </li>
+        <li>
+          <strong>Aguarde o retorno</strong>
+          Normalmente respondemos em até 24 horas úteis.
+        </li>
+      </ol>
+    </aside>
+  </div>
+</div>

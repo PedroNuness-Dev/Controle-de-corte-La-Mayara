@@ -1,103 +1,133 @@
-import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, ElementRef, inject, OnDestroy, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
+import { finalize } from 'rxjs';
+import { Entrada } from '../../directives/entrada';
+import { AvisoService } from '../../services/aviso/aviso-service';
 import { RelatorioService } from '../../services/relatorio/relatorio-service';
+import { paraIso } from '../../utils/data';
+import { focarPrimeiroErro } from '../../utils/formulario';
+import { obrigatorio } from '../../validators/corte-validators';
+import { naoAntesDe } from '../../validators/periodo-validators';
+import { CabecalhoComponent } from '../cabecalho-component/cabecalho-component';
+import { CampoComponent } from '../campo-component/campo-component';
+
+interface Relatorio {
+  arquivo: Blob;
+  endereco: string;
+  previa: SafeResourceUrl;
+  link: SafeUrl;
+}
+
+function primeiroDiaDoMes(): Date {
+  const hoje = new Date();
+  return new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+}
 
 @Component({
   selector: 'app-relatorio-component',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule, CabecalhoComponent, CampoComponent, Entrada],
   templateUrl: './relatorio-component.html',
   styleUrl: './relatorio-component.scss',
 })
 export class RelatorioComponent implements OnDestroy {
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly relatorioService = inject(RelatorioService);
+  private readonly avisoService = inject(AvisoService);
 
-  private relatorioService = inject(RelatorioService);
-  private sanitizer = inject(DomSanitizer);
+  protected readonly gerando = signal(false);
+  protected readonly relatorio = signal<Relatorio | null>(null);
 
-  dataInicial = signal(this.primeiroDiaDoMes());
-  dataFinal = signal(this.hoje());
+  protected readonly formulario = this.fb.group({
+    dataInicial: [paraIso(primeiroDiaDoMes()), obrigatorio('Informe a data inicial')],
+    dataFinal: this.fb.control(paraIso(new Date()), [
+      obrigatorio('Informe a data final'),
+      naoAntesDe('dataInicial', 'A data final é antes da inicial'),
+    ]),
+  });
 
-  carregando = signal(false);
-  erro = signal('');
+  protected readonly campos = this.formulario.controls;
 
-  previewUrl = signal<SafeResourceUrl | null>(null);
-  private previewObjectUrl: string | null = null;
-  private ultimoBlob: Blob | null = null;
+  constructor() {
+    this.campos.dataInicial.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.campos.dataFinal.updateValueAndValidity());
 
-  periodoInvalido = computed(() =>
-    !this.dataInicial() || !this.dataFinal() || this.dataInicial() > this.dataFinal()
-  );
+    this.formulario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.fechar());
+  }
 
-  visualizar() {
-    this.buscar(blob => {
-      this.limparPreview();
-      this.ultimoBlob = blob;
-      this.previewObjectUrl = URL.createObjectURL(blob);
-      this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.previewObjectUrl));
+  ngOnDestroy(): void {
+    this.fechar();
+  }
+
+  protected visualizar(): void {
+    this.gerar((arquivo) => this.abrir(arquivo));
+  }
+
+  protected baixar(): void {
+    const gerado = this.relatorio();
+
+    if (gerado) {
+      this.salvar(gerado.arquivo);
+    } else {
+      this.gerar((arquivo) => this.salvar(arquivo));
+    }
+  }
+
+  protected fechar(): void {
+    const gerado = this.relatorio();
+    if (!gerado) return;
+
+    URL.revokeObjectURL(gerado.endereco);
+    this.relatorio.set(null);
+  }
+
+  private gerar(aoReceber: (arquivo: Blob) => void): void {
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
+      focarPrimeiroErro(this.elemento);
+      return;
+    }
+
+    const { dataInicial, dataFinal } = this.formulario.getRawValue();
+
+    this.gerando.set(true);
+    this.relatorioService
+      .gerarRelatorioCortesPdf(dataInicial, dataFinal)
+      .pipe(finalize(() => this.gerando.set(false)))
+      .subscribe({
+        next: aoReceber,
+        error: (erro: Error) =>
+          this.avisoService.erro(
+            erro instanceof HttpErrorResponse
+              ? 'O relatório não foi gerado. Verifique a rede e tente de novo.'
+              : erro.message,
+          ),
+      });
+  }
+
+  private abrir(arquivo: Blob): void {
+    this.fechar();
+    const endereco = URL.createObjectURL(arquivo);
+
+    this.relatorio.set({
+      arquivo,
+      endereco,
+      previa: this.sanitizer.bypassSecurityTrustResourceUrl(endereco),
+      link: this.sanitizer.bypassSecurityTrustUrl(endereco),
     });
   }
 
-  baixar() {
-    // Se já existe um preview do mesmo período, reaproveita o Blob
-    if (this.ultimoBlob && this.previewUrl()) {
-      this.relatorioService.baixarArquivo(this.ultimoBlob, this.nomeArquivo());
-      return;
-    }
-    this.buscar(blob => this.relatorioService.baixarArquivo(blob, this.nomeArquivo()));
-  }
+  private salvar(arquivo: Blob): void {
+    const { dataInicial, dataFinal } = this.formulario.getRawValue();
 
-  fecharPreview() {
-    this.limparPreview();
-  }
-
-  private buscar(aoReceber: (blob: Blob) => void) {
-    if (this.periodoInvalido()) {
-      this.erro.set('Informe um período válido.');
-      return;
-    }
-
-    this.carregando.set(true);
-    this.erro.set('');
-
-    this.relatorioService.gerarRelatorioCortesPdf(this.dataInicial(), this.dataFinal()).subscribe({
-      next: blob => {
-        aoReceber(blob);
-        this.carregando.set(false);
-      },
-      error: e => {
-        this.erro.set(e.message ?? 'Erro ao gerar o relatório.');
-        this.carregando.set(false);
-      },
-    });
-  }
-
-  private nomeArquivo(): string {
-    return `relatorio-cortes_${this.dataInicial()}_a_${this.dataFinal()}.pdf`;
-  }
-
-  private limparPreview() {
-    if (this.previewObjectUrl) URL.revokeObjectURL(this.previewObjectUrl);
-    this.previewObjectUrl = null;
-    this.ultimoBlob = null;
-    this.previewUrl.set(null);
-  }
-
-  private hoje(): string {
-    return this.formatar(new Date());
-  }
-
-  private primeiroDiaDoMes(): string {
-    const d = new Date();
-    return this.formatar(new Date(d.getFullYear(), d.getMonth(), 1));
-  }
-
-  private formatar(d: Date): string {
-    const mes = String(d.getMonth() + 1).padStart(2, '0');
-    const dia = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${mes}-${dia}`;
-  }
-
-  ngOnDestroy() {
-    this.limparPreview();
+    this.relatorioService.baixarArquivo(
+      arquivo,
+      `relatorio-cortes_${dataInicial}_a_${dataFinal}.pdf`,
+    );
   }
 }

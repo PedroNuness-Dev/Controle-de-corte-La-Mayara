@@ -1,107 +1,75 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { SuporteService } from '../../services/suporte/suporte-service';
-import { SuporteDtoRequest } from '../../interfaces/suporte/SuporteDtoRequest';
+import { Component, ElementRef, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { Entrada } from '../../directives/entrada';
+import { AvisoService } from '../../services/aviso/aviso-service';
+import { SuporteService } from '../../services/suporte/suporte-service';
+import { focarPrimeiroErro } from '../../utils/formulario';
+import { obrigatorio } from '../../validators/corte-validators';
+import { CabecalhoComponent } from '../cabecalho-component/cabecalho-component';
+import { CampoComponent } from '../campo-component/campo-component';
 
-type NivelPrioridade = 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE';
+const ASSUNTOS = [
+  'Erro no sistema',
+  'Sistema lento',
+  'Cadastro ou atualização de dados',
+  'Erro ao cadastrar, atualizar ou deletar corte',
+  'Sugestão de melhoria',
+  'Dúvida sobre utilização',
+  'Outro',
+] as const;
 
-interface OpcaoPrioridade {
-  valor: NivelPrioridade;
-  label: string;
-  icone: string;
-}
-
-const PRIORIDADES: OpcaoPrioridade[] = [
-  { valor: 'BAIXA', label: 'Baixa', icone: 'south' },
-  { valor: 'MEDIA', label: 'Média', icone: 'drag_handle' },
-  { valor: 'ALTA', label: 'Alta', icone: 'north' },
-  { valor: 'URGENTE', label: 'Urgente', icone: 'priority_high' }
-];
+const PRIORIDADES = [
+  { valor: 'BAIXA', rotulo: 'Baixa' },
+  { valor: 'MEDIA', rotulo: 'Média' },
+  { valor: 'ALTA', rotulo: 'Alta' },
+  { valor: 'URGENTE', rotulo: 'Urgente' },
+] as const;
 
 @Component({
   selector: 'app-suporte-component',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule, CabecalhoComponent, CampoComponent, Entrada],
   templateUrl: './suporte-component.html',
   styleUrl: './suporte-component.scss',
 })
 export class SuporteComponent {
-
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly fb = inject(NonNullableFormBuilder);
   private readonly suporteService = inject(SuporteService);
-  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly avisoService = inject(AvisoService);
 
-  readonly prioridades = PRIORIDADES;
+  protected readonly assuntos = ASSUNTOS;
+  protected readonly prioridades = PRIORIDADES;
+  protected readonly enviando = signal(false);
 
-  opcaoSelecionada: string = '';
-  prioridadeSelecionada: NivelPrioridade | null = null;
-  textoParaMandar: string = '';
+  protected readonly formulario = this.fb.group({
+    titulo: ['', obrigatorio('Selecione o assunto')],
+    prioridade: ['', obrigatorio('Selecione a prioridade')],
+    texto: ['', obrigatorio('Descreva o que está acontecendo')],
+  });
 
-  telaCarregadandoModal = false;
+  protected readonly campos = this.formulario.controls;
 
-  messageErro = false;
-  modalSucesso = false;
-  modalfailure = false;
-
-  assuntos: string[] = [
-    'Erro no sistema',
-    'Sistema lento',
-    'Cadastro ou atualização de dados',
-    'Erro ao cadastrar, atualizar ou deletar corte',
-    'Sugestão de melhoria',
-    'Dúvida sobre utilização',
-    'Outro'
-  ];
-
-  selecionarPrioridade(valor: NivelPrioridade): void {
-    this.prioridadeSelecionada = valor;
-  }
-
-  enviarSuporte(): void {
-    this.messageErro = false;
-    this.modalSucesso = false;
-    this.modalfailure = false;
-
-    if (
-      this.opcaoSelecionada.trim() === '' ||
-      this.textoParaMandar.trim() === '' ||
-      this.prioridadeSelecionada === null
-    ) {
-      this.messageErro = true;
+  protected enviar(): void {
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
+      focarPrimeiroErro(this.elemento);
       return;
     }
 
-    this.telaCarregadandoModal = true;
-
-    const suporteDtoRequest: SuporteDtoRequest = {
-      titulo: this.opcaoSelecionada,
-      texto: this.textoParaMandar,
-      prioridade: this.prioridadeSelecionada
-    };
-
-    this.suporteService.mandarEmail(suporteDtoRequest)
-      .pipe(
-        finalize(() => {
-          setTimeout(() => {
-            this.telaCarregadandoModal = false;
-            this.cdr.detectChanges();
-          }, 300);
-        })
-      )
+    this.enviando.set(true);
+    this.suporteService
+      .mandarEmail(this.formulario.getRawValue())
+      .pipe(finalize(() => this.enviando.set(false)))
       .subscribe({
-        next: (data) => {
-          console.log('Sucesso!', data);
-          this.modalSucesso = true;
-          this.opcaoSelecionada = '';
-          this.textoParaMandar = '';
-          this.prioridadeSelecionada = null;
-          this.cdr.detectChanges();
+        next: () => {
+          this.formulario.reset();
+          this.avisoService.sucesso('Mensagem enviada. Em breve você recebe um retorno.');
         },
-        error: (err) => {
-          console.log('Erro ao enviar email!');
-          console.log(err);
-          this.modalfailure = true;
-          this.cdr.detectChanges();
-        }
+        error: () =>
+          this.avisoService.erro(
+            'A mensagem não foi enviada. Verifique a internet e tente de novo.',
+          ),
       });
   }
 }
