@@ -1,0 +1,14 @@
+@use 'responsivo' as *;
+
+.pagina {
+  display: grid;
+  gap: 20px;
+  box-sizing: border-box;
+  max-width: var(--largura-pagina);
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+
+  @include a-partir-de-tablet {
+    padding: 36px 24px 64px;
+  }
+}

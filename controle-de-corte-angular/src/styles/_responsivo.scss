@@ -1,0 +1,14 @@
+$tablet: 768px;
+$computador: 1200px;
+
+@mixin a-partir-de-tablet {
+  @media (min-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin a-partir-de-computador {
+  @media (min-width: $computador) {
+    @content;
+  }
+}

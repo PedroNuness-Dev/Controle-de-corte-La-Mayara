@@ -1,0 +1,40 @@
+:root {
+  --marca: #d40f76;
+  --marca-escura: #ab0a5e;
+  --marca-suave: #ffeaf4;
+  --destaque: #ffd84a;
+
+  --tinta: #33202b;
+  --tinta-suave: #6f5c67;
+  --linha: #eadde4;
+  --linha-forte: #ab96a2;
+  --fundo: #fbf7f9;
+  --superficie: #fff;
+
+  --status-pendente: #6b676b;
+  --status-enfestado: #a3690b;
+  --status-cortado: #2a7f12;
+  --status-cancelado: #941111;
+
+  --erro: #b91c1c;
+  --erro-suave: #fdecec;
+  --sucesso: #2a7f12;
+  --alerta: #7a4d00;
+  --alerta-suave: #fff3cd;
+
+  --fonte: 'Nunito Variable', 'Segoe UI', Tahoma, sans-serif;
+
+  --raio: 8px;
+  --raio-grande: 14px;
+  --sombra-flutuante: 0 12px 32px rgb(51 32 43 / 18%);
+
+  --altura-controle: 44px;
+  --altura-topo: 56px;
+  --altura-rodape: 74px;
+  --largura-pagina: 1240px;
+
+  @media (min-width: 768px) {
+    --altura-topo: 68px;
+    --altura-rodape: 0px;
+  }
+}

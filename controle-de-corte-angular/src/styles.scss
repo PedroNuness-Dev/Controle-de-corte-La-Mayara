@@ -1,19 +1,36 @@
-/* You can add global styles to this file, and also import other style files */
-body{
+@use 'tokens';
+@use 'controles';
+@use 'pagina';
 
-    --green-primary-color: #36A615;
-    --orange-primary-color: #a3690b;
-    --gray-primary-color: #7A7777;
-    --red-primary-color: #DE3636;
+html {
+  scroll-padding-top: calc(var(--altura-topo) + 28px);
+}
 
-    padding: 0;
-    margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte);
+}
 
-    .erro {
-        color: #dc2626;
-        font-size: 0.85rem;
-        margin-top: 0.4rem;
-        font-weight: 500;
-    }
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marca);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

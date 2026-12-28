@@ -1,0 +1,123 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--altura-controle);
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: var(--raio);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  .material-icons-outlined {
+    font-size: 20px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.botao-primario {
+  background: var(--marca);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--marca-escura);
+  }
+}
+
+.botao-secundario {
+  background: var(--superficie);
+  border-color: var(--linha-forte);
+  color: var(--tinta);
+
+  &:hover:not(:disabled) {
+    background: var(--marca-suave);
+    border-color: var(--marca);
+  }
+}
+
+.botao-perigo {
+  background: var(--erro);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #8f1414;
+  }
+}
+
+.entrada {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--altura-controle);
+  padding: 8px 12px;
+  border: 1.5px solid var(--linha-forte);
+  border-radius: var(--raio);
+  background-color: var(--superficie);
+  color: var(--tinta);
+  font-size: 1rem;
+  font-weight: 600;
+
+  &::placeholder {
+    color: var(--tinta-suave);
+    font-weight: 500;
+  }
+
+  &:focus {
+    border-color: var(--marca);
+    outline: 3px solid rgb(212 15 118 / 20%);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--erro);
+    background-color: var(--erro-suave);
+  }
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: var(--altura-controle);
+  padding: 8px 12px;
+  border: 1.5px solid var(--linha-forte);
+  border-radius: var(--raio);
+  font-weight: 700;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--marca);
+  }
+
+  &:has(:checked) {
+    border-color: var(--marca);
+    background: var(--marca-suave);
+  }
+}
+
+textarea.entrada {
+  display: block;
+  min-height: 140px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+select.entrada {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2333202b' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
