@@ -45,7 +45,7 @@ O **Controle de Corte** resolve isso com um sistema dedicado que:
 3. numera os lotes automaticamente por ano, com opção de ajuste manual;
 4. acompanha o status de cada corte (pendente → enfestado → cortado, ou cancelado);
 5. gera relatórios em PDF: resumo da produção, participação por pessoa e evolução dos registros;
-6. organiza listas de apoio (compras, pendências) com itens marcáveis;
+6. organiza a fila de modelos que a gerente quer cortar, com ordem e prioridade;
 7. permite abrir um chamado de suporte por e-mail direto do painel.
 
 ## Como funciona
@@ -109,7 +109,7 @@ O backend segue a separação clássica em camadas, com um controller e service 
 | Enfestadores | `EnfestadorController` / `EnfestadorService` | cadastro, ativação/desativação e overview dos enfestadores |
 | Lotes | `LoteController` / `LoteService` | busca (com criação automática) e incremento/decremento do lote do ano vigente |
 | Cortes | `CorteController` / `CorteService` | criação, atualização, busca por mês/status/nome/lote, troca de responsáveis e cancelamento |
-| Listas | `ListaController` / `ListaService` | criação de listas com itens (apoio a compras/pendências) |
+| Fila de cortes | `FilaCorteController` / `FilaCorteService` | modelos pedidos pela gerente: ordem, prioridade, cadastro e andamento do lote |
 | Relatórios | `RelatorioController` / `RelatorioProducaoService` / `PdfService` | PDFs de produção, por pessoa e de evolução; quantidade de cortes por mês |
 | E-mail | `MailSenderController` / `MailService` | envio de mensagens de suporte por e-mail (HTML) |
 
@@ -124,11 +124,11 @@ Controle-de-Corte-La-Mayara/     # API REST (Spring Boot)
 ├── src/main/java/.../controller/    # endpoints REST
 ├── src/main/java/.../service/       # regras de negócio (cache, transações)
 ├── src/main/java/.../repository/    # Spring Data JPA
-├── src/main/java/.../model/         # entidades (Corte, Cortador, Enfestador, Lote, Lista, Item)
+├── src/main/java/.../model/         # entidades (Corte, Cortador, Enfestador, Lote, FilaCorte)
 ├── src/main/java/.../dto/           # request/response
 ├── src/main/java/.../mapper/        # MapStruct
 ├── src/main/java/.../exception/     # handler global de erros
-└── src/main/resources/db/migration/ # scripts Flyway (V1...V4)
+└── src/main/resources/db/migration/ # scripts Flyway (V1...V5)
 
 controle-de-corte-angular/       # Painel web (Angular standalone)
 ├── src/styles/                      # cores, espaçamentos, botões e campos compartilhados
@@ -158,7 +158,7 @@ application/                     # Orquestração de deploy
 | **Enfestador** | colaborador responsável por enfestar (organizar as camadas de tecido antes do corte) |
 | **Lote** | numeração sequencial de produção, controlada por ano (`numero_lote/ano`) |
 | **Corte** | registro central: modelo, quantidade, datas de registro/corte, status, lote e responsáveis vinculados |
-| **Lista** / **Item** | listas de apoio com itens que podem ser marcados como concluídos e sinalizados com atenção |
+| **FilaCorte** | modelo pedido pela gerente, com posição na fila e prioridade; ao ser cadastrado, pode ser ligado ao lote |
 
 ## Rodando o projeto
 
@@ -245,7 +245,13 @@ MYSQL_DATABASE=<nome-do-banco>
 | `GET` / `POST` / `PUT` / `PATCH` | `/cortador`, `/enfestador` | CRUD e ativação/desativação de colaboradores |
 | `GET` | `/lote/buscar` | busca (ou cria) o lote do ano atual |
 | `PUT` | `/lote/incrementar` / `/lote/decrementar` | ajusta o número do lote vigente |
-| `POST` | `/lista` | cria uma lista com itens |
+| `GET` / `POST` | `/fila` | busca a fila de cortes na ordem / adiciona um modelo |
+| `PUT` / `DELETE` | `/fila/{id}` | edita / exclui um modelo da fila |
+| `PUT` | `/fila/ordem` | salva a nova ordem da fila |
+| `PATCH` | `/fila/{id}/prioridade?ativa=` | liga ou desliga a prioridade (ao ligar, sobe para o topo) |
+| `PATCH` | `/fila/{id}/cadastrar` / `/fila/{id}/lote` / `/fila/{id}/voltar` | marca como cadastrado / informa o lote / devolve para a fila |
+| `GET` | `/fila/cadastrados?dataInicial=&dataFinal=` | modelos cadastrados no período, com o andamento do lote |
+| `GET` | `/fila/lotes-recentes` | últimos lotes, com os nomes dos cortes |
 | `GET` | `/relatorio/quantidade/registros?mes=&ano=` | quantidade de cortes registrados no mês |
 | `GET` | `/relatorio/cortes/pdf?dataInicial=&dataFinal=&listarLotes=` | PDF com o resumo da produção e, se pedido, a lista de lotes |
 | `GET` | `/relatorio/pessoas/pdf?dataInicial=&dataFinal=&cortadores=&enfestadores=` | PDF com a participação de cada pessoa |
