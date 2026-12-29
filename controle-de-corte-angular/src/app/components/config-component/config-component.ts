@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { Aba, AbasComponent } from '../abas-component/abas-component';
 import { CabecalhoComponent } from '../cabecalho-component/cabecalho-component';
 
@@ -10,7 +10,7 @@ const ABAS: Aba[] = [
 
 @Component({
   selector: 'app-config-component',
-  imports: [RouterOutlet, AbasComponent, CabecalhoComponent],
+  imports: [RouterLink, RouterOutlet, AbasComponent, CabecalhoComponent],
   templateUrl: './config-component.html',
   styleUrl: './config-component.scss',
 })

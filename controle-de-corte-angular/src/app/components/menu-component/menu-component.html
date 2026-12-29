@@ -1,0 +1,20 @@
+<button
+  type="button"
+  class="abrir-menu"
+  [attr.aria-label]="rotulo()"
+  [attr.aria-expanded]="aberto()"
+  (click)="aberto.set(!aberto())"
+>
+  <span class="material-icons-outlined" aria-hidden="true">more_vert</span>
+</button>
+
+@if (aberto()) {
+  <div #menu class="menu">
+    @for (opcao of opcoes(); track opcao.id) {
+      <button type="button" [class.excluir]="opcao.perigo" (click)="selecionar(opcao.id)">
+        <span class="material-icons-outlined" aria-hidden="true">{{ opcao.icone }}</span>
+        {{ opcao.rotulo }}
+      </button>
+    }
+  </div>
+}

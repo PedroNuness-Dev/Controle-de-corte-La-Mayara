@@ -31,15 +31,8 @@
         (cancelar)="cancelarEdicao.emit()"
       />
     } @else {
-      @if (recente() || outroMes()) {
-        <div class="selos">
-          @if (recente()) {
-            <span class="selo selo-recente">Adicionado agora</span>
-          }
-          @if (outroMes()) {
-            <span class="selo selo-outro-mes">{{ outroMes() }}</span>
-          }
-        </div>
+      @if (outroMes()) {
+        <p class="selo">{{ outroMes() }}</p>
       }
 
       <h3>{{ corte().nomeModelo }}</h3>
@@ -79,39 +72,11 @@
         }
       </dl>
 
-      <button
-        type="button"
-        class="abrir-menu"
-        [attr.aria-label]="'Opções do corte ' + corte().nomeModelo"
-        [attr.aria-expanded]="menuAberto()"
-        (click)="alternarMenu()"
-      >
-        <span class="material-icons-outlined" aria-hidden="true">more_vert</span>
-      </button>
-
-      @if (menuAberto()) {
-        <div class="menu" (click)="fecharMenu()">
-          <button type="button" (click)="editar.emit()">
-            <span class="material-icons-outlined" aria-hidden="true">edit</span>
-            Editar
-          </button>
-          @if (cancelado()) {
-            <button type="button" (click)="ativarCorte.emit()">
-              <span class="material-icons-outlined" aria-hidden="true">restore</span>
-              Ativar corte
-            </button>
-          } @else {
-            <button type="button" (click)="cancelarCorte.emit()">
-              <span class="material-icons-outlined" aria-hidden="true">block</span>
-              Cancelar corte
-            </button>
-          }
-          <button type="button" class="excluir" (click)="excluirCorte.emit()">
-            <span class="material-icons-outlined" aria-hidden="true">delete</span>
-            Excluir corte
-          </button>
-        </div>
-      }
+      <app-menu-component
+        [rotulo]="'Opções do corte ' + corte().nomeModelo"
+        [opcoes]="opcoes()"
+        (escolher)="escolher($event)"
+      />
     }
   </div>
 </article>

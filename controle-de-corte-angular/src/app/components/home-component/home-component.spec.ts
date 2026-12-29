@@ -16,14 +16,17 @@ describe('HomeComponent', () => {
 
   beforeEach(() => entrar.mockReset());
 
-  it.each(['/cortes', '/historico', '/relatorios'])('o atalho %s abre com a animação', (rota) => {
-    const atalho = criar().querySelector<HTMLElement>(`nav a[href="${rota}"]`)!;
-    atalho.click();
+  it.each(['/cortes', '/fila', '/historico', '/relatorios'])(
+    'o atalho %s abre com a animação',
+    (rota) => {
+      const atalho = criar().querySelector<HTMLElement>(`nav a[href="${rota}"]`)!;
+      atalho.click();
 
-    expect(entrar).toHaveBeenCalledTimes(1);
-    expect(entrar.mock.calls[0][0].rota).toBe(rota);
-    expect(entrar.mock.calls[0][1]).toBe(atalho);
-  });
+      expect(entrar).toHaveBeenCalledTimes(1);
+      expect(entrar.mock.calls[0][0].rota).toBe(rota);
+      expect(entrar.mock.calls[0][1]).toBe(atalho);
+    },
+  );
 
   it('o botão principal abre os cortes', () => {
     criar().querySelector<HTMLElement>('.entrar')!.click();

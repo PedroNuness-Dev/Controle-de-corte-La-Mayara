@@ -10,6 +10,7 @@ import { contemTexto } from '../../utils/texto';
 import { CabecalhoComponent } from '../cabecalho-component/cabecalho-component';
 import { CampoBuscaComponent } from '../campo-busca-component/campo-busca-component';
 import { EstadoListaComponent } from '../estado-lista-component/estado-lista-component';
+import { FiltroComponent } from '../filtro-component/filtro-component';
 import { ListaCortesComponent } from '../lista-cortes-component/lista-cortes-component';
 
 type FiltroStatus = 'TODOS' | StatusCorte;
@@ -32,6 +33,7 @@ const filtrarPorStatus = (cortes: CorteResponse[], status: FiltroStatus) =>
     CabecalhoComponent,
     CampoBuscaComponent,
     EstadoListaComponent,
+    FiltroComponent,
     ListaCortesComponent,
   ],
   templateUrl: './historico-component.html',

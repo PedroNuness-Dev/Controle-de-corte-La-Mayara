@@ -1,6 +1,21 @@
+@use 'responsivo' as *;
+
 p {
   margin: 0;
   color: var(--tinta-suave);
   font-size: 1.0625rem;
   font-weight: 600;
+}
+
+.suporte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--altura-controle);
+  color: var(--marca);
+  font-weight: 700;
+
+  @include a-partir-de-tablet {
+    display: none;
+  }
 }

@@ -1,0 +1,51 @@
+<div class="periodo">
+  <label>
+    Concluídos de
+    <input
+      type="date"
+      class="entrada"
+      [max]="dataFinal()"
+      [(ngModel)]="dataInicial"
+      (ngModelChange)="recarregar()"
+    />
+  </label>
+  <label>
+    até
+    <input
+      type="date"
+      class="entrada"
+      [min]="dataInicial()"
+      [(ngModel)]="dataFinal"
+      (ngModelChange)="recarregar()"
+    />
+  </label>
+  @if (erroDoPeriodo(); as mensagem) {
+    <p role="alert">{{ mensagem }}</p>
+  }
+</div>
+
+@if (temConcluidos()) {
+  <app-campo-busca-component rotulo="Buscar por modelo ou lote" [(termo)]="termo" />
+}
+
+@if (sincronizacao.semConexao() && temConcluidos()) {
+  <app-sem-conexao-component />
+}
+
+@if (itens().length) {
+  <app-pedidos-cadastrados-component [itens]="itens()" (mudou)="recarregar()" />
+} @else {
+  <app-estado-lista-component
+    assunto="modelos"
+    [carregando]="carregando()"
+    [erro]="falhou()"
+    [mensagem]="mensagemVazia()"
+    (tentarDeNovo)="recarregar()"
+  >
+    @if (temConcluidos()) {
+      <button type="button" class="botao botao-secundario" (click)="termo.set('')">
+        Limpar busca
+      </button>
+    }
+  </app-estado-lista-component>
+}

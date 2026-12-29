@@ -30,24 +30,21 @@
   </div>
 
   @if (criando()) {
-    <app-novo-corte-component
-      (criado)="aoCriar($event)"
-      (loteIncrementado)="buscarLote()"
-      (cancelar)="criando.set(false)"
-    />
+    <app-novo-corte-component (criados)="aoCriar($event)" (cancelar)="criando.set(false)" />
   }
 
   <app-lista-cortes-component
     [sinalizarOutroMes]="true"
     [filtro]="aba()"
-    [cortes]="cortesExibidos()"
-    [idRecente]="idRecente()"
+    [cortes]="cortes()"
+    [destacarUltimoLote]="aba() === 'Geral' && !termoAplicado()"
+    [idDoUltimoCriado]="idDoUltimoCriado()"
     (atualizado)="aoAtualizar($event)"
     (cancelado)="aoCancelar($event)"
     (excluido)="aoExcluir($event)"
   />
 
-  @if (!cortesExibidos().length || falhou()) {
+  @if (!cortes().length || falhou()) {
     <app-estado-lista-component
       [carregando]="carregando()"
       [erro]="falhou()"

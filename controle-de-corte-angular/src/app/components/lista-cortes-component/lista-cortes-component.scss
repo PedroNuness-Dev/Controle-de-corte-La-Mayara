@@ -155,6 +155,47 @@ section {
   }
 }
 
+.ultimo {
+  border: 2px solid var(--marca);
+
+  header {
+    align-items: center;
+  }
+
+  &.minimizado {
+    padding-block: 6px;
+    border: 1px solid var(--linha);
+
+    header {
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 1.0625rem;
+    }
+  }
+}
+
+.minimizar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--altura-controle);
+  margin: 0 -10px 0 auto;
+  padding: 0 6px 0 12px;
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--marca);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--marca-suave);
+  }
+}
+
 .alerta {
   display: inline-flex;
   align-items: center;

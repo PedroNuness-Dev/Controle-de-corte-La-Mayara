@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { CorteResponse } from '../../interfaces/corte/CorteResponse';
 import { Observable } from 'rxjs';
 import { CorteUpdateRequest } from '../../interfaces/corte/CorteUpdate';
-import { CorteRequest } from '../../interfaces/corte/CorteRequest';
+import { NovosCortes } from '../../interfaces/corte/NovosCortes';
 import { semAvisoDeErro } from '../../interceptors/erro-interceptor';
 
 @Injectable({
@@ -38,8 +38,8 @@ export class CorteService {
     return this.http.get<CorteResponse[]>(`${this.url}/buscar/quantidades-diferentes`, { context: semAvisoDeErro() })
   }
 
-  adicionarCorte(corte : CorteRequest) : Observable<CorteResponse>{
-    return this.http.post<CorteResponse>(`${this.url}`, corte);
+  adicionarCortes(cortes : NovosCortes) : Observable<CorteResponse[]>{
+    return this.http.post<CorteResponse[]>(`${this.url}/varios`, cortes);
   }
 
   cancelarCorte(idCorte : number) : Observable<void>{

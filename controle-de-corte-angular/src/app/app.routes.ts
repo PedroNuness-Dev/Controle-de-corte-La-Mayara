@@ -25,6 +25,32 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'fila',
+        loadComponent: () =>
+          import('./components/fila-component/fila-component').then((m) => m.FilaComponent),
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'atual',
+          },
+          {
+            path: 'atual',
+            loadComponent: () =>
+              import('./components/fila-atual-component/fila-atual-component').then(
+                (m) => m.FilaAtualComponent,
+              ),
+          },
+          {
+            path: 'concluidos',
+            loadComponent: () =>
+              import('./components/fila-concluidos-component/fila-concluidos-component').then(
+                (m) => m.FilaConcluidosComponent,
+              ),
+          },
+        ],
+      },
+      {
         path: 'historico',
         loadComponent: () =>
           import('./components/historico-component/historico-component').then(

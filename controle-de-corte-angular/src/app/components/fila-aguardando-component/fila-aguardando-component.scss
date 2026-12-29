@@ -1,0 +1,88 @@
+@use 'responsivo' as *;
+
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+.novo,
+.edicao {
+  padding: 20px;
+  border: 2px solid var(--marca);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+
+  @include a-partir-de-tablet {
+    padding: 24px;
+  }
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.barra {
+  display: grid;
+  gap: 12px;
+
+  &:empty {
+    display: none;
+  }
+
+  > .botao {
+    order: -1;
+  }
+
+  @include a-partir-de-tablet {
+    display: flex;
+    align-items: center;
+
+    > .botao {
+      order: 0;
+      min-height: 48px;
+      margin-left: auto;
+    }
+
+    app-campo-busca-component {
+      flex: 0 1 300px;
+      min-width: 0;
+    }
+
+    app-filtro-component {
+      flex: none;
+    }
+  }
+}
+
+ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vaga {
+  min-height: 84px;
+  border: 2px dashed var(--marca);
+  border-radius: var(--raio-grande);
+  background: var(--marca-suave);
+}
+
+.cdk-drag-preview {
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-flutuante);
+  cursor: grabbing;
+  list-style: none;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging li:not(.cdk-drag-placeholder) {
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

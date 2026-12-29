@@ -1,5 +1,6 @@
 <nav aria-label="Assuntos do guia">
   <button type="button" (click)="irPara(cortes)">Cortes</button>
+  <button type="button" (click)="irPara(fila)">Próximos cortes</button>
   <button type="button" (click)="irPara(equipe)">Cortadores e enfestadores</button>
   <button type="button" (click)="irPara(lotes)">Lotes</button>
   <button type="button" (click)="irPara(historico)">Histórico</button>
@@ -27,8 +28,13 @@
         <p>
           Utilize o botão <strong>Adicionar corte</strong> em qualquer tela de cortes atuais. No
           cadastro, informe o nome do modelo, a quantidade total e a data de registro (obrigatória).
-          Você também escolhe se o corte usa o <strong>lote atual</strong> ou se deve
-          <strong>incrementar um novo lote</strong> antes de ser salvo.
+          Você também escolhe entre o <strong>lote atual</strong> e um <strong>novo lote</strong>, e
+          cada opção já mostra o número.
+        </p>
+        <p>
+          Para cadastrar vários de uma vez, clique em <strong>Mais um corte no lote</strong> e
+          informe o nome de cada um. Todos ficam com o mesmo lote, a mesma quantidade e a mesma
+          data.
         </p>
         <p class="nota">
           A data de registro não pode ser alterada depois. É ela que o sistema usa para localizar o
@@ -184,13 +190,16 @@
       </div>
     </details>
     <details>
-      <summary>O que é o selo "Adicionado agora"?</summary>
+      <summary>O que é o último lote registrado?</summary>
       <div class="resposta">
         <p>
-          Logo depois de cadastrar um corte, ele aparece no topo da lista com o selo "Adicionado
-          agora", com todas as opções do card (editar, cancelar, excluir). Serve para você conferir
-          rapidamente o que acabou de registrar e corrigir algo, se preciso. Ele permanece ali até
-          você trocar de aba ou de tela, ou cadastrar outro corte.
+          Na aba <strong>Geral</strong>, o quadro no topo da lista junta os cortes do lote
+          cadastrado por último, com todas as opções de cada corte. Serve para conferir o que acabou
+          de ser registrado e continuar de onde o trabalho parou.
+        </p>
+        <p>
+          Para deixar só a lista, clique em <strong>Minimizar</strong>. Os cortes voltam para o
+          lugar normal, e a escolha fica salva neste navegador.
         </p>
       </div>
     </details>
@@ -217,6 +226,84 @@
             adiciona, edita, cancela ou exclui um corte. Clique em um deles para filtrar a lista.
           </li>
         </ul>
+      </div>
+    </details>
+  </section>
+
+  <section #fila>
+    <h2>Próximos cortes</h2>
+
+    <details>
+      <summary>Para que serve a fila?</summary>
+      <div class="resposta">
+        <p>
+          É onde a gerente diz quais modelos quer cortar e em que ordem. O encarregado segue a fila
+          e cadastra os cortes ali mesmo.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como adiciono modelos?</summary>
+      <div class="resposta">
+        <ol>
+          <li>Abra <strong>Fila</strong> e clique em <strong>Adicionar modelo</strong>.</li>
+          <li>Informe o modelo e a quantidade. A observação é opcional.</li>
+          <li>
+            Marque <strong>Prioridade</strong> se for urgente. Clique em
+            <strong>Adicionar à fila</strong>.
+          </li>
+        </ol>
+        <p class="nota">O formulário continua aberto para você adicionar vários seguidos.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Como mudo a ordem e a prioridade?</summary>
+      <div class="resposta">
+        <p>
+          Segure o número do modelo e arraste para a posição desejada. Se preferir, abra o menu e
+          use
+          <strong>Mover para o topo</strong>, <strong>Subir</strong> ou <strong>Descer</strong>. O
+          botão <strong>Prioridade</strong> leva o modelo para o topo. Ao desligar, ele fica onde
+          está.
+        </p>
+        <p class="nota">Com um filtro ou uma busca ligada, não dá para mudar a ordem.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Como cadastro os cortes de um modelo da fila?</summary>
+      <div class="resposta">
+        <ol>
+          <li>
+            Clique em <strong>Cadastrar</strong> no modelo. O nome e a quantidade já vêm prontos.
+          </li>
+          <li>
+            Complete o nome do corte. Se houver mais de um, clique em
+            <strong>Mais um corte no lote</strong>.
+          </li>
+          <li>Escolha entre novo lote e lote atual, e confirme em <strong>Cadastrar</strong>.</li>
+        </ol>
+        <p>
+          Os cortes aparecem na tela <strong>Cortes</strong>, e o modelo passa para
+          <strong>Em corte</strong>.
+        </p>
+        <p class="nota">
+          Já cadastrou pela tela Cortes? No menu do modelo, escolha
+          <strong>Já cadastrei em Cortes</strong> e informe o lote.
+        </p>
+      </div>
+    </details>
+    <details>
+      <summary>Como acompanho o que já foi cadastrado?</summary>
+      <div class="resposta">
+        <p>
+          Em <strong>Em corte</strong>, cada modelo mostra o lote e quantos cortes já ficaram
+          prontos. Clique em <strong>Ver os cortes</strong> para saber a situação de cada um e quem
+          está fazendo.
+        </p>
+        <p>
+          Quando o último corte fica pronto, o modelo vai sozinho para a aba
+          <strong>Concluídos</strong>.
+        </p>
       </div>
     </details>
   </section>
@@ -297,18 +384,16 @@
       </div>
     </details>
     <details>
-      <summary>
-        Qual a diferença entre "usar lote atual" e "incrementar novo lote" ao cadastrar um corte?
-      </summary>
+      <summary>Qual a diferença entre "lote atual" e "novo lote" ao cadastrar um corte?</summary>
       <div class="resposta">
         <ul>
           <li>
-            <strong>Usar lote atual</strong> — o corte é salvo com o valor do lote vigente, sem
+            <strong>Lote atual</strong> — o corte é salvo com o valor do lote vigente, sem
             alterá-lo. Ideal para agrupar vários cortes no mesmo lote.
           </li>
           <li>
-            <strong>Incrementar novo lote</strong> — o sistema avança o lote atual automaticamente
-            antes de salvar, e o novo corte já é registrado com esse novo valor.
+            <strong>Novo lote</strong> — o sistema avança o lote atual automaticamente antes de
+            salvar, e o novo corte já é registrado com esse novo valor.
           </li>
         </ul>
       </div>
@@ -323,8 +408,7 @@
           pedem confirmação.
         </p>
         <p class="nota">
-          Os próximos cortes cadastrados com "Usar lote atual" passam a receber o novo valor do
-          lote.
+          Os próximos cortes cadastrados com "Lote atual" passam a receber o novo valor do lote.
         </p>
       </div>
     </details>

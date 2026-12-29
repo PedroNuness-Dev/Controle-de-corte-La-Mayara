@@ -28,19 +28,24 @@ describe('ContentComponent', () => {
   const nomes = () =>
     [...fixture.nativeElement.querySelectorAll('h3')].map(({ textContent }) => textContent);
 
-  it('mostra o corte recém-criado uma única vez, no topo', () => {
-    const novo = corteDeTeste({ id: 2, nomeModelo: 'Vestido' });
+  it('mostra os cortes recém-criados juntos no último lote, sem repetir na lista', () => {
+    const novos = [
+      corteDeTeste({ id: 2, nomeModelo: 'Vestido malha', loteFormatado: '63/2026' }),
+      corteDeTeste({ id: 3, nomeModelo: 'Vestido forro', loteFormatado: '63/2026' }),
+    ];
     responderCortes();
 
     fixture.nativeElement.querySelector('.botao-primario').click();
     fixture.detectChanges();
     fixture.debugElement
       .query(By.directive(NovoCorteComponent))
-      .componentInstance.criado.emit(novo);
+      .componentInstance.criados.emit(novos);
     fixture.detectChanges();
-    responderCortes([corteDeTeste(), novo]);
+    responderCortes([corteDeTeste(), ...novos]);
 
-    expect(nomes()).toEqual(['Vestido', 'Macacão Plush']);
+    expect(nomes()).toEqual(['Vestido malha', 'Vestido forro', 'Macacão Plush']);
+    expect(fixture.nativeElement.querySelector('.ultimo h2').textContent).toContain('63/2026');
+    expect(fixture.nativeElement.querySelectorAll('.ultimo h3').length).toBe(2);
   });
 
   it('oferece nova tentativa quando a lista não carrega', () => {

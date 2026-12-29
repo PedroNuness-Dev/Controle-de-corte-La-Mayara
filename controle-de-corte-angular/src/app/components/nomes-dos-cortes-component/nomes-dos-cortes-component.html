@@ -1,0 +1,32 @@
+@for (corte of cortes().controls; track corte; let indice = $index) {
+  <div class="corte">
+    <app-campo-component
+      [rotulo]="cortes().length === 1 ? 'Modelo' : 'Corte ' + (indice + 1)"
+      [controle]="corte"
+    >
+      <input
+        type="text"
+        class="entrada"
+        maxlength="255"
+        autocomplete="off"
+        placeholder="Nome do modelo"
+        [formControl]="corte"
+      />
+    </app-campo-component>
+    @if (cortes().length > 1) {
+      <button
+        type="button"
+        class="remover"
+        [attr.aria-label]="'Remover o corte ' + (indice + 1)"
+        (click)="remover(indice)"
+      >
+        <span class="material-icons-outlined" aria-hidden="true">delete</span>
+      </button>
+    }
+  </div>
+}
+
+<button type="button" class="botao botao-secundario" (click)="adicionar()">
+  <span class="material-icons-outlined" aria-hidden="true">add</span>
+  Mais um corte no lote
+</button>

@@ -65,9 +65,9 @@ export class ContentComponent {
   });
 
   protected readonly aba = signal<string>('Geral');
-  private readonly termoAplicado = signal('');
-  private readonly cortes = signal<CorteResponse[]>([]);
-  private readonly corteRecente = signal<CorteResponse | null>(null);
+  protected readonly termoAplicado = signal('');
+  protected readonly cortes = signal<CorteResponse[]>([]);
+  protected readonly idDoUltimoCriado = signal<number | null>(null);
   private buscaEmAndamento?: Subscription;
 
   protected readonly termo = signal('');
@@ -76,15 +76,6 @@ export class ContentComponent {
   protected readonly carregando = signal(false);
   protected readonly falhou = signal(false);
   protected readonly criando = signal(false);
-
-  protected readonly idRecente = computed(() => this.corteRecente()?.id ?? null);
-
-  protected readonly cortesExibidos = computed(() => {
-    const recente = this.corteRecente();
-    if (!recente) return this.cortes();
-
-    return [recente, ...this.cortes().filter(({ id }) => id !== recente.id)];
-  });
 
   protected readonly mensagemVazia = computed(() =>
     this.termoAplicado()
@@ -124,10 +115,14 @@ export class ContentComponent {
       });
   }
 
-  protected aoCriar(corte: CorteResponse): void {
-    this.corteRecente.set(corte);
+  protected aoCriar(cortes: CorteResponse[]): void {
+    this.idDoUltimoCriado.set(cortes[cortes.length - 1].id);
     this.criando.set(false);
-    this.avisoService.sucesso('Corte adicionado.');
+    this.avisoService.sucesso(
+      cortes.length === 1
+        ? 'Corte adicionado.'
+        : `${cortes.length} cortes adicionados no lote ${cortes[0].loteFormatado}.`,
+    );
     this.buscarLote();
     this.atualizarTela();
   }
@@ -148,12 +143,11 @@ export class ContentComponent {
   }
 
   protected aoExcluir({ id }: CorteResponse): void {
-    if (id === this.idRecente()) this.corteRecente.set(null);
     this.cortes.update((cortes) => cortes.filter((corte) => corte.id !== id));
     this.atualizarTela();
   }
 
-  protected buscarLote(): void {
+  private buscarLote(): void {
     this.loteService.buscarLote().subscribe({
       next: ({ numero_lote }) => this.loteAtual.set(numero_lote),
       error: () => undefined,
@@ -163,7 +157,6 @@ export class ContentComponent {
   private abrirAba(aba: string): void {
     this.aba.set(aba);
     this.termo.set('');
-    this.corteRecente.set(null);
     this.buscar();
   }
 
@@ -198,7 +191,6 @@ export class ContentComponent {
   }
 
   private substituir(atualizado: CorteResponse): void {
-    if (atualizado.id === this.idRecente()) this.corteRecente.set(atualizado);
     this.cortes.update((cortes) =>
       cortes.map((corte) => (corte.id === atualizado.id ? atualizado : corte)),
     );

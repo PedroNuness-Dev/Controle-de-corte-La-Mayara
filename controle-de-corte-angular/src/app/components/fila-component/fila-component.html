@@ -1,0 +1,11 @@
+<div class="pagina">
+  <app-cabecalho-component titulo="Próximos cortes">
+    <p descricao>Os modelos que a gerente pediu, do cadastro ao corte pronto</p>
+  </app-cabecalho-component>
+
+  <app-abas-component rotulo="Situação dos modelos" [abas]="abas" />
+
+  <div>
+    <router-outlet />
+  </div>
+</div>

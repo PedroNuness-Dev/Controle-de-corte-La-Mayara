@@ -5,7 +5,12 @@
 
   <nav aria-label="Menu principal" [class.para-esquerda]="paraEsquerda()">
     @for (destino of destinos; track destino.rota) {
-      <a [routerLink]="destino.rota" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+      <a
+        [routerLink]="destino.rota"
+        routerLinkActive="ativo"
+        ariaCurrentWhenActive="page"
+        [class.fora-do-celular]="destino.foraDoCelular"
+      >
         <span class="material-icons-outlined" aria-hidden="true">{{ destino.icone }}</span>
         {{ destino.rotulo }}
       </a>

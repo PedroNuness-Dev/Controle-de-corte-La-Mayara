@@ -1,0 +1,141 @@
+@use 'responsivo' as *;
+
+:host {
+  display: block;
+}
+
+article {
+  display: grid;
+  grid-template: 'posicao dados menu' 'posicao acoes acoes' / 52px 1fr auto;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+
+  @include a-partir-de-tablet {
+    grid-template: 'posicao dados acoes menu' / 64px 1fr auto auto;
+  }
+}
+
+.posicao {
+  display: grid;
+  grid-area: posicao;
+  align-self: stretch;
+  place-items: center;
+  border-right: 3px dashed var(--fundo);
+  border-radius: var(--raio-grande) 0 0 var(--raio-grande);
+  background: var(--linha);
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+
+  &.movel {
+    align-content: center;
+    gap: 2px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .material-icons-outlined {
+    font-size: 20px;
+    opacity: 0.6;
+  }
+}
+
+.prioridade .posicao {
+  border-color: var(--superficie);
+  background: var(--destaque);
+}
+
+.dados {
+  grid-area: dados;
+  min-width: 0;
+  padding: 14px 4px 14px 16px;
+
+  @include a-partir-de-tablet {
+    padding: 16px 16px 16px 20px;
+  }
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 4px 0 0;
+}
+
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--tinta-suave);
+  font-weight: 600;
+
+  strong {
+    color: var(--tinta);
+    font-weight: 800;
+  }
+}
+
+.observacao {
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: acoes;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 14px 14px 16px;
+
+  .botao {
+    flex: 1 1 auto;
+    padding: 0 5px;
+  }
+
+  @include a-partir-de-tablet {
+    flex-wrap: nowrap;
+    padding: 0;
+
+    .botao {
+      flex: none;
+      min-height: 48px;
+      padding: 0 16px;
+    }
+  }
+}
+
+.botao-prioridade {
+  background: none;
+  color: var(--tinta-suave);
+
+  &:hover:not(:disabled) {
+    background: var(--marca-suave);
+    color: var(--tinta);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--destaque);
+    color: var(--tinta);
+  }
+}
+
+app-menu-component {
+  grid-area: menu;
+  align-self: start;
+  margin: 8px 6px 0 0;
+
+  @include a-partir-de-tablet {
+    align-self: center;
+    margin: 0 10px 0 8px;
+  }
+}

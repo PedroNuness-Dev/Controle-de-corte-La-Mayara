@@ -49,33 +49,69 @@
       />
     </section>
   }
-} @else if (agrupando()) {
-  @for (item of lotesAgrupados(); track item.lote) {
-    <section [attr.aria-label]="'Lote ' + item.lote">
+} @else {
+  @if (ultimoLote(); as ultimo) {
+    <section class="ultimo" [class.minimizado]="minimizado()" aria-labelledby="titulo-ultimo-lote">
       <header>
-        <h2>Lote {{ item.lote }}</h2>
-        <span>{{ item.cortes.length === 1 ? '1 corte' : item.cortes.length + ' cortes' }}</span>
-        @if (item.divergente) {
-          <button type="button" class="alerta" (click)="loteAberto.set(item.lote)">
+        <h2 id="titulo-ultimo-lote">Último lote registrado: {{ ultimo.lote }}</h2>
+        <span>{{ ultimo.cortes.length === 1 ? '1 corte' : ultimo.cortes.length + ' cortes' }}</span>
+        @if (ultimo.divergente) {
+          <button type="button" class="alerta" (click)="loteAberto.set(ultimo.lote)">
             <span class="material-icons-outlined" aria-hidden="true">warning</span>
             Quantidades diferentes
           </button>
         }
+        <button
+          type="button"
+          class="minimizar"
+          [attr.aria-expanded]="!minimizado()"
+          (click)="minimizar(!minimizado())"
+        >
+          {{ minimizado() ? 'Mostrar' : 'Minimizar' }}
+          <span class="material-icons-outlined" aria-hidden="true">
+            {{ minimizado() ? 'expand_more' : 'expand_less' }}
+          </span>
+        </button>
       </header>
-      @for (corte of item.cortes; track corte.id) {
-        <ng-container
-          [ngTemplateOutlet]="cardDoCorte"
-          [ngTemplateOutletContext]="{ $implicit: corte, emLinha: true }"
-        />
+      @if (!minimizado()) {
+        @for (corte of ultimo.cortes; track corte.id) {
+          <ng-container
+            [ngTemplateOutlet]="cardDoCorte"
+            [ngTemplateOutletContext]="{ $implicit: corte, emLinha: true }"
+          />
+        }
       }
     </section>
   }
-} @else {
-  @for (corte of cortes(); track corte.id) {
-    <ng-container
-      [ngTemplateOutlet]="cardDoCorte"
-      [ngTemplateOutletContext]="{ $implicit: corte, emLinha: false }"
-    />
+
+  @if (agrupando()) {
+    @for (item of lotesAgrupados(); track item.lote) {
+      <section [attr.aria-label]="'Lote ' + item.lote">
+        <header>
+          <h2>Lote {{ item.lote }}</h2>
+          <span>{{ item.cortes.length === 1 ? '1 corte' : item.cortes.length + ' cortes' }}</span>
+          @if (item.divergente) {
+            <button type="button" class="alerta" (click)="loteAberto.set(item.lote)">
+              <span class="material-icons-outlined" aria-hidden="true">warning</span>
+              Quantidades diferentes
+            </button>
+          }
+        </header>
+        @for (corte of item.cortes; track corte.id) {
+          <ng-container
+            [ngTemplateOutlet]="cardDoCorte"
+            [ngTemplateOutletContext]="{ $implicit: corte, emLinha: true }"
+          />
+        }
+      </section>
+    }
+  } @else {
+    @for (corte of cortesDaLista(); track corte.id) {
+      <ng-container
+        [ngTemplateOutlet]="cardDoCorte"
+        [ngTemplateOutletContext]="{ $implicit: corte, emLinha: false }"
+      />
+    }
   }
 }
 
@@ -85,7 +121,6 @@
     [emLinha]="emLinha"
     [cortadores]="cortadores()"
     [enfestadores]="enfestadores()"
-    [recente]="corte.id === idRecente()"
     [outroMes]="rotuloOutroMes(corte)"
     [divergente]="divergencias.atinge(corte)"
     [editando]="corte.id === idEmEdicao()"

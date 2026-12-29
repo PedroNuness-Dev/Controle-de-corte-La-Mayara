@@ -1,0 +1,22 @@
+<nav aria-label="Partes da fila">
+  <button type="button" class="botao botao-secundario" (click)="irPara(paraCadastrar)">
+    Para cadastrar <strong>{{ aguardando.fila().length }}</strong>
+  </button>
+  <button type="button" class="botao botao-secundario" (click)="irPara(emAndamento)">
+    Em corte <strong>{{ emCorte.itens().length }}</strong>
+  </button>
+</nav>
+
+<section #paraCadastrar aria-labelledby="titulo-para-cadastrar">
+  <h2 id="titulo-para-cadastrar">
+    Para cadastrar <span>{{ aguardando.fila().length }}</span>
+  </h2>
+  <app-fila-aguardando-component #aguardando (cadastrado)="emCorte.recarregar()" />
+</section>
+
+<section #emAndamento aria-labelledby="titulo-em-corte">
+  <h2 id="titulo-em-corte">
+    Em corte <span>{{ emCorte.itens().length }}</span>
+  </h2>
+  <app-fila-em-corte-component #emCorte (mudou)="aguardando.recarregar()" />
+</section>

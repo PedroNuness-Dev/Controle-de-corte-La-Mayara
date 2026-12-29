@@ -1,0 +1,50 @@
+<form [formGroup]="formulario" (ngSubmit)="enviar()">
+  <app-campo-component class="modelo" rotulo="Modelo" [controle]="campos.nomeModelo">
+    <input
+      type="text"
+      class="entrada"
+      maxlength="255"
+      placeholder="Nome do modelo"
+      formControlName="nomeModelo"
+    />
+  </app-campo-component>
+
+  <app-campo-component rotulo="Quantidade" [controle]="campos.quantidade">
+    <input
+      type="number"
+      class="entrada"
+      inputmode="numeric"
+      min="1"
+      placeholder="Total de peças"
+      formControlName="quantidade"
+    />
+  </app-campo-component>
+
+  <app-campo-component class="observacao" rotulo="Observação">
+    <input
+      type="text"
+      class="entrada"
+      maxlength="500"
+      placeholder="Opcional"
+      formControlName="observacao"
+    />
+  </app-campo-component>
+
+  <div class="acoes">
+    <label class="opcao">
+      <input type="checkbox" formControlName="prioridade" />
+      Prioridade
+    </label>
+    <button
+      type="button"
+      class="botao botao-secundario"
+      [disabled]="salvando()"
+      (click)="fechar.emit()"
+    >
+      {{ item() ? 'Cancelar' : 'Fechar' }}
+    </button>
+    <button type="submit" class="botao botao-primario" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando...' : item() ? 'Salvar' : 'Adicionar à fila' }}
+    </button>
+  </div>
+</form>

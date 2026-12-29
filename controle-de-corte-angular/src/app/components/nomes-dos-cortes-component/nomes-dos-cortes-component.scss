@@ -1,0 +1,40 @@
+@use 'responsivo' as *;
+
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+.corte {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+
+  app-campo-component {
+    flex: 1;
+  }
+}
+
+.remover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 28px;
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--erro);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--erro-suave);
+  }
+}
+
+.botao {
+  @include a-partir-de-tablet {
+    justify-self: start;
+  }
+}

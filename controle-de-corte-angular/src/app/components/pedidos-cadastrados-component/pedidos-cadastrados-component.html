@@ -1,0 +1,20 @@
+<ul>
+  @for (item of itens(); track item.id) {
+    <li>
+      <app-pedido-cadastrado-component
+        [item]="item"
+        [ocupado]="salvando()"
+        (acao)="agir(item, $event)"
+      />
+    </li>
+  }
+</ul>
+
+@if (escolhendoLote(); as item) {
+  <app-escolha-lote-component
+    [item]="item"
+    [salvando]="salvando()"
+    (confirmar)="informarLote(item, $event)"
+    (fechar)="escolhendoLote.set(null)"
+  />
+}

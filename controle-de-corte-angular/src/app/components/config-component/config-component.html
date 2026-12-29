@@ -1,6 +1,10 @@
 <div class="pagina">
   <app-cabecalho-component titulo="Configurações">
     <p descricao>Equipe, lote e guia de uso do sistema</p>
+    <a routerLink="/suporte" class="suporte">
+      <span class="material-icons-outlined" aria-hidden="true">support_agent</span>
+      Falar com o suporte
+    </a>
   </app-cabecalho-component>
 
   <app-abas-component rotulo="Seções das configurações" [abas]="abas" />

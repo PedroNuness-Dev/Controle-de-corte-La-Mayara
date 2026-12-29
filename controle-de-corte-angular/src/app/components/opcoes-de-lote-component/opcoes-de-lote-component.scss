@@ -1,0 +1,17 @@
+@use 'responsivo' as *;
+
+.opcoes {
+  display: grid;
+  gap: 10px;
+
+  @include a-partir-de-tablet {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+strong {
+  margin-left: 4px;
+  color: var(--marca);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

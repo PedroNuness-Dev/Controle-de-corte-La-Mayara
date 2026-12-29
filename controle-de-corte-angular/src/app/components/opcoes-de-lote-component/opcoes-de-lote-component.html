@@ -1,0 +1,18 @@
+<app-campo-component rotulo="Lote" [grupo]="true">
+  <div class="opcoes">
+    @if (!loteAtualVazio()) {
+      <label class="opcao">
+        <input type="radio" [value]="false" [formControl]="controle()" />
+        <span>
+          Lote atual <strong>{{ loteAtual() }}</strong>
+        </span>
+      </label>
+    }
+    <label class="opcao">
+      <input type="radio" [value]="true" [formControl]="controle()" />
+      <span>
+        Novo lote <strong>{{ novoLote() }}</strong>
+      </span>
+    </label>
+  </div>
+</app-campo-component>

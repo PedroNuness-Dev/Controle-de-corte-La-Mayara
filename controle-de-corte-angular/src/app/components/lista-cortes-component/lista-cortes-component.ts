@@ -24,6 +24,7 @@ import { CortesDoLoteComponent } from '../cortes-do-lote-component/cortes-do-lot
 import { DivergenciaComponent } from '../divergencia-component/divergencia-component';
 
 const AGRUPAR_POR_LOTE = 'agrupar-cortes-por-lote';
+const ULTIMO_LOTE_MINIMIZADO = 'ultimo-lote-minimizado';
 
 @Component({
   selector: 'app-lista-cortes-component',
@@ -42,7 +43,8 @@ export class ListaCortesComponent {
   readonly cortes = input.required<CorteResponse[]>();
   /** O que está filtrando a lista: a aba, em Cortes, ou o mês, no Histórico. */
   readonly filtro = input('');
-  readonly idRecente = input<number | null>(null);
+  readonly destacarUltimoLote = input(false);
+  readonly idDoUltimoCriado = input<number | null>(null);
   readonly sinalizarOutroMes = input(false);
 
   readonly atualizado = output<CorteResponse>();
@@ -75,9 +77,28 @@ export class ListaCortesComponent {
     });
   });
 
+  protected readonly minimizado = signal(lerPreferencia(ULTIMO_LOTE_MINIMIZADO));
+  protected readonly ultimoLote = computed(() => {
+    if (!this.destacarUltimoLote()) return null;
+
+    const ativos = this.cortes().filter(({ corteStatus }) => corteStatus !== 'CANCELADO');
+    if (!ativos.length) return null;
+
+    const { loteFormatado: lote } = ativos.reduce((a, b) => (b.id > a.id ? b : a));
+    const cortes = this.cortes()
+      .filter(({ loteFormatado }) => loteFormatado === lote)
+      .sort((a, b) => a.id - b.id);
+
+    return { lote, cortes, divergente: cortes.some((corte) => this.divergencias.atinge(corte)) };
+  });
+  protected readonly cortesDaLista = computed(() => {
+    const destacados = this.minimizado() ? [] : (this.ultimoLote()?.cortes ?? []);
+    return this.cortes().filter((corte) => !destacados.includes(corte));
+  });
+
   protected readonly agrupando = signal(lerPreferencia(AGRUPAR_POR_LOTE));
   protected readonly lotesAgrupados = computed(() =>
-    [...agruparPorLote(this.cortes())]
+    [...agruparPorLote(this.cortesDaLista())]
       .map(([lote, cortes]) => ({
         lote,
         cortes,
@@ -88,7 +109,7 @@ export class ListaCortesComponent {
 
   /** Volta para todos os cortes ao trocar de filtro ou cadastrar um corte. */
   private readonly querConferir = linkedSignal({
-    source: () => [this.filtro(), this.idRecente()],
+    source: () => [this.filtro(), this.idDoUltimoCriado()],
     computation: () => false,
   });
   protected readonly conferindo = computed(
@@ -114,6 +135,12 @@ export class ListaCortesComponent {
   protected agrupar(ligado: boolean): void {
     this.agrupando.set(ligado);
     salvarPreferencia(AGRUPAR_POR_LOTE, ligado);
+  }
+
+  protected minimizar(minimizado: boolean): void {
+    this.encerrarEdicao();
+    this.minimizado.set(minimizado);
+    salvarPreferencia(ULTIMO_LOTE_MINIMIZADO, minimizado);
   }
 
   protected encerrarEdicao(): void {

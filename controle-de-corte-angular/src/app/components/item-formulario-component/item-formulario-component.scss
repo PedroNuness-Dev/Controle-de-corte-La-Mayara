@@ -1,0 +1,42 @@
+@use 'responsivo' as *;
+
+form {
+  display: grid;
+  gap: 16px;
+
+  @include a-partir-de-tablet {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+    gap: 16px 20px;
+  }
+}
+
+.observacao,
+.acoes {
+  @include a-partir-de-tablet {
+    grid-column: 1 / -1;
+  }
+}
+
+.acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  .opcao {
+    grid-column: 1 / -1;
+  }
+
+  @include a-partir-de-tablet {
+    display: flex;
+
+    .opcao {
+      margin-right: auto;
+      padding-right: 20px;
+    }
+
+    .botao {
+      min-width: 128px;
+    }
+  }
+}

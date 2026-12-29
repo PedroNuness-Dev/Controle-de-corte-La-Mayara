@@ -1,0 +1,64 @@
+<article>
+  <h3>{{ item().nomeModelo }}</h3>
+
+  <app-menu-component
+    [rotulo]="'Opções de ' + item().nomeModelo"
+    [opcoes]="opcoes()"
+    (escolher)="acao.emit($event)"
+  />
+
+  <p class="detalhes">
+    <strong>{{ item().quantidade }} peças</strong>
+    @if (item().dataDeConclusao) {
+      <span>Concluído em {{ item().dataDeConclusao }}</span>
+    } @else {
+      @if (item().prioridade) {
+        <span class="prioridade">
+          <span class="material-icons-outlined" aria-hidden="true">flag</span>
+          Prioridade
+        </span>
+      }
+      <span>Cadastrado em {{ item().dataDeCadastro }}</span>
+    }
+  </p>
+  @if (item().observacao) {
+    <p class="observacao">{{ item().observacao }}</p>
+  }
+
+  @if (item().loteFormatado) {
+    <div class="lote">
+      <p>
+        <strong>Lote {{ item().loteFormatado }}</strong>
+        <span>{{ resumo() }}</span>
+      </p>
+      @if (item().cortes.length) {
+        <div class="andamento" aria-hidden="true">
+          @for (corte of item().cortes; track corte.id) {
+            <span [class]="corte.status.toLowerCase()"></span>
+          }
+        </div>
+        <details>
+          <summary>Ver {{ item().cortes.length === 1 ? 'o corte' : 'os cortes' }}</summary>
+          <ul>
+            @for (corte of item().cortes; track corte.id) {
+              <li [class]="corte.status.toLowerCase()">
+                <strong>{{ corte.nomeModelo }}</strong>
+                <span>{{ situacao(corte) }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </div>
+  } @else {
+    <button
+      type="button"
+      class="botao botao-secundario"
+      [disabled]="ocupado()"
+      (click)="acao.emit('lote')"
+    >
+      <span class="material-icons-outlined" aria-hidden="true">sell</span>
+      Informar o lote
+    </button>
+  }
+</article>

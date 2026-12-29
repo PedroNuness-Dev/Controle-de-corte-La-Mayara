@@ -10,6 +10,13 @@ const ATALHOS = [
     texto: 'Registre um corte novo ou atualize um em andamento, do pendente ao cortado.',
   },
   {
+    rota: '/fila',
+    icone: 'format_list_numbered',
+    titulo: 'Próximos cortes',
+    chamada: 'Abrindo a fila de modelos',
+    texto: 'Veja os modelos que a gerente pediu e a ordem para cadastrar.',
+  },
+  {
     rota: '/historico',
     icone: 'history',
     titulo: 'Histórico',

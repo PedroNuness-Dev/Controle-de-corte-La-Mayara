@@ -1,0 +1,11 @@
+@if (itens().length) {
+  <app-pedidos-cadastrados-component [itens]="itens()" (mudou)="atualizar()" />
+} @else {
+  <app-estado-lista-component
+    assunto="modelos em corte"
+    [carregando]="carregando()"
+    [erro]="falhou()"
+    mensagem="Nenhum modelo em corte agora."
+    (tentarDeNovo)="recarregar()"
+  />
+}

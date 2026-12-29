@@ -1,0 +1,97 @@
+@if (adicionando()) {
+  <section class="novo" aria-labelledby="titulo-novo-modelo">
+    <h2 id="titulo-novo-modelo">Novo modelo</h2>
+    <app-item-formulario-component
+      #formularioNovo
+      [salvando]="salvando()"
+      (salvar)="adicionar($event)"
+      (fechar)="adicionando.set(false)"
+    />
+  </section>
+}
+
+<div class="barra">
+  @if (fila().length) {
+    <app-filtro-component rotulo="Filtrar a fila" [opcoes]="filtros()" [(selecionado)]="filtro" />
+    <app-campo-busca-component rotulo="Buscar por modelo" [(termo)]="termo" />
+  }
+  @if (!adicionando()) {
+    <button type="button" class="botao botao-primario" (click)="adicionando.set(true)">
+      <span class="material-icons-outlined" aria-hidden="true">add</span>
+      Adicionar modelo
+    </button>
+  }
+</div>
+
+@if (sincronizacao.semConexao() && fila().length) {
+  <app-sem-conexao-component />
+}
+
+@if (itens().length) {
+  <ol
+    cdkDropList
+    [cdkDropListDisabled]="filtrando() || salvando()"
+    (cdkDropListDropped)="soltar($event)"
+  >
+    @for (linha of itens(); track linha.item.id) {
+      <li
+        cdkDrag
+        cdkDragLockAxis="y"
+        [cdkDragDisabled]="linha.item.id === aberta()?.id"
+        (cdkDragStarted)="arrastando.set(true)"
+        (cdkDragEnded)="arrastando.set(false)"
+      >
+        <div *cdkDragPlaceholder class="vaga"></div>
+        @if (linha.item.id === aberta()?.id && aberta()?.modo === 'cadastrar') {
+          <app-cadastro-da-fila-component
+            [item]="linha.item"
+            [salvando]="salvando()"
+            (salvar)="cadastrarCortes(linha.item, $event)"
+            (cancelar)="aberta.set(null)"
+          />
+        } @else if (linha.item.id === aberta()?.id) {
+          <section class="edicao" [attr.aria-label]="'Editar ' + linha.item.nomeModelo">
+            <app-item-formulario-component
+              [item]="linha.item"
+              [salvando]="salvando()"
+              (salvar)="editar(linha.item, $event)"
+              (fechar)="aberta.set(null)"
+            />
+          </section>
+        } @else {
+          <app-item-fila-component
+            [item]="linha.item"
+            [posicao]="linha.posicao"
+            [total]="fila().length"
+            [movel]="!filtrando()"
+            [ocupado]="salvando()"
+            (acao)="agir(linha.item, $event)"
+          />
+        }
+      </li>
+    }
+  </ol>
+} @else {
+  <app-estado-lista-component
+    assunto="modelos"
+    [carregando]="carregando()"
+    [erro]="falhou()"
+    [mensagem]="mensagemVazia()"
+    (tentarDeNovo)="recarregar()"
+  >
+    @if (filtrando()) {
+      <button type="button" class="botao botao-secundario" (click)="limparFiltros()">
+        Limpar filtros
+      </button>
+    }
+  </app-estado-lista-component>
+}
+
+@if (jaCadastrado(); as item) {
+  <app-escolha-lote-component
+    [item]="item"
+    [salvando]="salvando()"
+    (confirmar)="marcarCadastrado(item, $event)"
+    (fechar)="jaCadastrado.set(null)"
+  />
+}

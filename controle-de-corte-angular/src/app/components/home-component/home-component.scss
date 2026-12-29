@@ -135,9 +135,13 @@ nav {
   padding: 36px 20px;
 
   @include a-partir-de-tablet {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
     padding: 48px 40px;
+  }
+
+  @include a-partir-de-computador {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   a {

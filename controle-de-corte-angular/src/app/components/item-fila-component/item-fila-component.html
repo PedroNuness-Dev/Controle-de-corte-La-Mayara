@@ -1,0 +1,47 @@
+<article [class.prioridade]="item().prioridade">
+  <div cdkDragHandle class="posicao" [class.movel]="movel()">
+    <span [attr.aria-label]="'Posição ' + posicao()">{{ posicao() }}</span>
+    @if (movel()) {
+      <span class="material-icons-outlined" aria-hidden="true">drag_indicator</span>
+    }
+  </div>
+
+  <div class="dados">
+    <h3>{{ item().nomeModelo }}</h3>
+    <p class="detalhes">
+      <strong>{{ item().quantidade }} peças</strong>
+      <span>Pedido em {{ item().dataDeInsercao }}</span>
+    </p>
+    @if (item().observacao) {
+      <p class="observacao">{{ item().observacao }}</p>
+    }
+  </div>
+
+  <div class="acoes">
+    <button
+      type="button"
+      class="botao botao-prioridade"
+      [attr.aria-pressed]="item().prioridade"
+      [disabled]="ocupado()"
+      (click)="acao.emit('prioridade')"
+    >
+      <span class="material-icons-outlined" aria-hidden="true">flag</span>
+      Prioridade
+    </button>
+    <button
+      type="button"
+      class="botao botao-secundario"
+      [disabled]="ocupado()"
+      (click)="acao.emit('cadastrar')"
+    >
+      <span class="material-icons-outlined" aria-hidden="true">content_cut</span>
+      Cadastrar
+    </button>
+  </div>
+
+  <app-menu-component
+    [rotulo]="'Opções de ' + item().nomeModelo"
+    [opcoes]="opcoes()"
+    (escolher)="acao.emit($event)"
+  />
+</article>

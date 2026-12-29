@@ -3,23 +3,21 @@
 
   <form [formGroup]="formulario" (ngSubmit)="enviar()">
     <div class="campos">
-      <app-campo-component class="largo" rotulo="Modelo" [controle]="campos.nomeModelo">
-        <input
-          type="text"
-          class="entrada"
-          placeholder="Nome do modelo"
-          formControlName="nomeModelo"
-        />
-      </app-campo-component>
+      <app-nomes-dos-cortes-component class="inteiro" [cortes]="campos.cortes" />
 
-      <app-campo-component rotulo="Quantidade" [controle]="campos.quantidadeTotal">
+      <app-opcoes-de-lote-component class="largo" [controle]="campos.novoLote" />
+
+      <app-campo-component
+        [rotulo]="campos.cortes.length === 1 ? 'Quantidade' : 'Peças em cada corte'"
+        [controle]="campos.quantidade"
+      >
         <input
           type="number"
           class="entrada"
           inputmode="numeric"
           min="1"
           placeholder="Total de peças"
-          formControlName="quantidadeTotal"
+          formControlName="quantidade"
         />
       </app-campo-component>
 
@@ -27,20 +25,7 @@
         <input type="date" class="entrada" formControlName="dataDeRegistro" />
       </app-campo-component>
 
-      <app-campo-component class="largo" rotulo="Lote" [grupo]="true"
-        ><div class="opcoes">
-          <label class="opcao">
-            <input type="radio" value="atual" formControlName="tipoLote" />
-            Usar lote atual
-          </label>
-          <label class="opcao">
-            <input type="radio" value="novo" formControlName="tipoLote" />
-            Incrementar novo lote
-          </label>
-        </div></app-campo-component
-      >
-
-      <app-campo-component class="largo" rotulo="Observações">
+      <app-campo-component class="inteiro" rotulo="Observações">
         <input type="text" class="entrada" placeholder="Opcional" formControlName="observacao" />
       </app-campo-component>
     </div>
@@ -55,7 +40,11 @@
         Cancelar
       </button>
       <button type="submit" class="botao botao-primario" [disabled]="salvando()">
-        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        @if (salvando()) {
+          Salvando...
+        } @else {
+          {{ campos.cortes.length === 1 ? 'Salvar' : 'Salvar ' + campos.cortes.length + ' cortes' }}
+        }
       </button>
     </div>
   </form>

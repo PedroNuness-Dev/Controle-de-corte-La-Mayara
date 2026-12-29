@@ -1,0 +1,64 @@
+<dialog
+  #dialogo
+  aria-labelledby="titulo-lote"
+  (close)="fechar.emit()"
+  (click)="fecharAoClicarFora($event)"
+>
+  <form (ngSubmit)="enviar()">
+    <header>
+      <h2 id="titulo-lote" tabindex="-1" autofocus>Em qual lote ficou {{ item().nomeModelo }}?</h2>
+      <button type="button" class="fechar" aria-label="Fechar" (click)="fechar.emit()">
+        <span class="material-icons-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <p>Com o lote, a gerente acompanha quantos cortes já ficaram prontos.</p>
+
+    @if (carregando()) {
+      <p role="status">Buscando os últimos lotes...</p>
+    } @else {
+      <div class="lotes" role="radiogroup" aria-labelledby="titulo-lote">
+        @for (lote of lotes(); track lote.loteFormatado) {
+          <label class="opcao">
+            <input type="radio" name="lote" [value]="lote.loteFormatado" [(ngModel)]="escolhido" />
+            <span>
+              <strong>{{ lote.loteFormatado }}</strong>
+              {{ lote.cortes.join(', ') }}
+            </span>
+          </label>
+        }
+        <label class="opcao">
+          <input type="radio" name="lote" [value]="outro" [(ngModel)]="escolhido" />
+          Outro lote
+        </label>
+      </div>
+
+      @if (escolhido() === outro) {
+        <input
+          type="text"
+          name="outroLote"
+          class="entrada"
+          aria-label="Número do lote"
+          placeholder="Por exemplo, 480/2026"
+          [(ngModel)]="outroLote"
+        />
+      }
+    }
+
+    <div class="acoes">
+      @if (cadastrando()) {
+        <button
+          type="button"
+          class="botao botao-secundario"
+          [disabled]="salvando()"
+          (click)="confirmar.emit(null)"
+        >
+          Informar depois
+        </button>
+      }
+      <button type="submit" class="botao botao-primario" [disabled]="!lote() || salvando()">
+        {{ salvando() ? 'Salvando...' : 'Confirmar lote' }}
+      </button>
+    </div>
+  </form>
+</dialog>

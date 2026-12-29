@@ -5,9 +5,19 @@
   gap: 16px;
 
   @include a-partir-de-tablet {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     align-items: start;
     gap: 16px 20px;
+  }
+
+  @include a-partir-de-computador {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.inteiro {
+  @include a-partir-de-tablet {
+    grid-column: 1 / -1;
   }
 }
 
@@ -34,22 +44,14 @@ h2 {
   font-weight: 800;
 }
 
-.opcoes {
-  display: grid;
-  gap: 10px;
-
-  @include a-partir-de-tablet {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .acoes {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
 
   .botao {
-    flex: 1;
+    flex: 1 1 auto;
   }
 
   @include a-partir-de-tablet {

@@ -20,7 +20,14 @@ describe('NavbarComponent', () => {
     const links = criar().nativeElement.querySelectorAll('nav a');
     const rotas = [...links].map((link: HTMLAnchorElement) => link.getAttribute('href'));
 
-    expect(rotas).toEqual(['/cortes', '/historico', '/relatorios', '/configuracoes', '/suporte']);
+    expect(rotas).toEqual([
+      '/cortes',
+      '/fila',
+      '/historico',
+      '/relatorios',
+      '/configuracoes',
+      '/suporte',
+    ]);
   });
 
   it('sabe para que lado o item ativo vai', async () => {

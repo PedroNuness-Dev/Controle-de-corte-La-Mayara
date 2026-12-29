@@ -101,6 +101,53 @@ describe('ListaCortesComponent', () => {
     });
   });
 
+  describe('último lote registrado', () => {
+    const ultimo = () => fixture.nativeElement.querySelector('.ultimo');
+    const nomes = (dentro: ParentNode) =>
+      [...dentro.querySelectorAll('h3')].map(({ textContent }) => textContent);
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('destacarUltimoLote', true);
+      fixture.componentRef.setInput('cortes', [
+        corteDeTeste({ id: 5, nomeModelo: 'Body ribana', loteFormatado: '64/2026' }),
+        corteDeTeste({ id: 1, nomeModelo: 'Pijama', loteFormatado: '62/2026' }),
+        corteDeTeste({ id: 4, nomeModelo: 'Body malha', loteFormatado: '64/2026' }),
+        corteDeTeste({ id: 9, loteFormatado: '65/2026', corteStatus: 'CANCELADO' }),
+      ]);
+      fixture.detectChanges();
+    });
+
+    afterEach(() => localStorage.clear());
+
+    it('junta os cortes do lote mais recente, sem contar os cancelados', () => {
+      expect(ultimo().querySelector('h2').textContent).toContain('64/2026');
+      expect(nomes(ultimo())).toEqual(['Body malha', 'Body ribana']);
+      expect(nomes(fixture.nativeElement).length).toBe(4);
+    });
+
+    it('mantém no quadro o corte cancelado do mesmo lote', () => {
+      fixture.componentRef.setInput('cortes', [
+        corteDeTeste({ id: 4, nomeModelo: 'Body malha', loteFormatado: '64/2026' }),
+        corteDeTeste({ id: 5, loteFormatado: '64/2026', corteStatus: 'CANCELADO' }),
+      ]);
+      fixture.detectChanges();
+
+      expect(nomes(ultimo()).length).toBe(2);
+    });
+
+    it('devolve os cortes para a lista ao minimizar e lembra a escolha', () => {
+      clicar('.minimizar');
+      expect(nomes(ultimo())).toEqual([]);
+      expect(nomes(fixture.nativeElement)[0]).toBe('Body ribana');
+
+      const outra = TestBed.createComponent(ListaCortesComponent);
+      outra.componentRef.setInput('destacarUltimoLote', true);
+      outra.componentRef.setInput('cortes', [corteDeTeste()]);
+      outra.detectChanges();
+      expect(outra.nativeElement.querySelectorAll('.ultimo h3').length).toBe(0);
+    });
+  });
+
   describe('agrupado por lote', () => {
     const lotes = () =>
       [...fixture.nativeElement.querySelectorAll('section h2')].map(({ textContent }) =>

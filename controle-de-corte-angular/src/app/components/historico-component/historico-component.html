@@ -25,17 +25,11 @@
 
   @if (total()) {
     <div class="filtros">
-      <div class="status" role="group" aria-label="Filtrar por status">
-        @for (filtro of filtros(); track filtro.valor) {
-          <button
-            type="button"
-            [attr.aria-pressed]="status() === filtro.valor"
-            (click)="status.set(filtro.valor)"
-          >
-            {{ filtro.rotulo }} <span>{{ filtro.quantidade }}</span>
-          </button>
-        }
-      </div>
+      <app-filtro-component
+        rotulo="Filtrar por status"
+        [opcoes]="filtros()"
+        [(selecionado)]="status"
+      />
       <app-campo-busca-component rotulo="Filtrar por nome ou lote" [(termo)]="termo" />
     </div>
   }

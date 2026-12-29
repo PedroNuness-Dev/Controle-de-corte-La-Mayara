@@ -3,13 +3,21 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 
-const DESTINOS = [
+interface Destino {
+  rota: string;
+  rotulo: string;
+  icone: string;
+  foraDoCelular?: boolean;
+}
+
+const DESTINOS: Destino[] = [
   { rota: '/cortes', rotulo: 'Cortes', icone: 'content_cut' },
+  { rota: '/fila', rotulo: 'Fila', icone: 'format_list_numbered' },
   { rota: '/historico', rotulo: 'Histórico', icone: 'history' },
   { rota: '/relatorios', rotulo: 'Relatórios', icone: 'assessment' },
   { rota: '/configuracoes', rotulo: 'Configurações', icone: 'settings' },
-  { rota: '/suporte', rotulo: 'Suporte', icone: 'support_agent' },
-] as const;
+  { rota: '/suporte', rotulo: 'Suporte', icone: 'support_agent', foraDoCelular: true },
+];
 
 function posicao(url: string): number {
   return DESTINOS.findIndex(({ rota }) => url.startsWith(rota));
