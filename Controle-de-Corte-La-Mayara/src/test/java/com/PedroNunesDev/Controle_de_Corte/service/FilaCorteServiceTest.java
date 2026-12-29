@@ -1,13 +1,18 @@
 package com.PedroNunesDev.Controle_de_Corte.service;
 
+import com.PedroNunesDev.Controle_de_Corte.dto.request.CorteDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.request.FilaCorteDtoRequest;
-import com.PedroNunesDev.Controle_de_Corte.dto.response.AndamentoDoLote;
+import com.PedroNunesDev.Controle_de_Corte.dto.request.NovosCortesDtoRequest;
+import com.PedroNunesDev.Controle_de_Corte.dto.response.CorteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.FilaCorteDtoResponse;
+import com.PedroNunesDev.Controle_de_Corte.dto.response.LoteDtoResponse;
+import com.PedroNunesDev.Controle_de_Corte.enums.CorteStatus;
 import com.PedroNunesDev.Controle_de_Corte.enums.FilaCorteStatus;
 import com.PedroNunesDev.Controle_de_Corte.exception.InvalidOperationException;
 import com.PedroNunesDev.Controle_de_Corte.exception.ResourceNotFoundException;
 import com.PedroNunesDev.Controle_de_Corte.model.Corte;
 import com.PedroNunesDev.Controle_de_Corte.model.FilaCorte;
+import com.PedroNunesDev.Controle_de_Corte.model.Lote;
 import com.PedroNunesDev.Controle_de_Corte.repository.FilaCorteRepository;
 import com.PedroNunesDev.Controle_de_Corte.utils.ValidacaoDatas;
 import org.junit.jupiter.api.Test;
@@ -25,7 +30,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class FilaCorteServiceTest {
 
     private final RepositorioEmMemoria repositorio = new RepositorioEmMemoria();
-    private final FilaCorteService service = new FilaCorteService(repositorio, new ValidacaoDatas());
+    private final FilaCorteService service = new FilaCorteService(
+            repositorio, new ValidacaoDatas(), new CortesEmMemoria(), new LoteEmMemoria()
+    );
+    private int numeroDoLote = 505;
 
     @Test
     void deveAdicionarNoFimDaFila() {
@@ -109,8 +117,8 @@ class FilaCorteServiceTest {
     }
 
     @Test
-    void deveCadastrarComOAndamentoDoLote() {
-        repositorio.andamentos.add(new AndamentoDoLote("506/2026", 3L, 2L));
+    void deveCadastrarComOsCortesDoLote() {
+        repositorio.cortes.add(corte("Body malha", "506/2026"));
         Long body = adicionar("Body", false);
 
         FilaCorteDtoResponse item = service.cadastrar(body, " 506/2026 ");
@@ -118,17 +126,17 @@ class FilaCorteServiceTest {
         assertEquals(FilaCorteStatus.CADASTRADO, item.status());
         assertEquals(LocalDate.now(), item.dataDeCadastro());
         assertEquals("506/2026", item.loteFormatado());
-        assertEquals(3L, item.cortesDoLote());
-        assertEquals(2L, item.cortesCortados());
+        assertEquals("Body malha", item.cortes().getFirst().nomeModelo());
+        assertNull(item.dataDeConclusao());
         assertTrue(fila().isEmpty());
     }
 
     @Test
     void deveCadastrarSemLoteEInformarDepois() {
-        repositorio.andamentos.add(new AndamentoDoLote("506/2026", 1L, 0L));
+        repositorio.cortes.add(corte("Body malha", "506/2026"));
         Long body = adicionar("Body", false);
 
-        assertNull(service.cadastrar(body, null).cortesDoLote());
+        assertTrue(service.cadastrar(body, null).cortes().isEmpty());
         assertEquals("506/2026", service.informarLote(body, "506/2026").loteFormatado());
     }
 
@@ -149,8 +157,80 @@ class FilaCorteServiceTest {
     }
 
     @Test
+    void deveCadastrarTodosOsCortesEmUmNovoLote() {
+        repositorio.cortes.add(corte("Vestido", "505/2026"));
+        Long body = adicionar("Body", false);
+
+        FilaCorteDtoResponse item = service.cadastrarCortes(body, cortes(true, " Body malha ", "Body ribana"));
+
+        assertEquals("506/2026", item.loteFormatado());
+        assertEquals(FilaCorteStatus.CADASTRADO, item.status());
+        assertEquals(List.of("Body malha", "Body ribana"), cortesDoLote("506/2026"));
+        assertTrue(fila().isEmpty());
+    }
+
+    @Test
+    void deveCadastrarNoLoteAtual() {
+        repositorio.cortes.add(corte("Vestido", "505/2026"));
+        Long body = adicionar("Body", false);
+
+        service.cadastrarCortes(body, cortes(false, "Body malha"));
+
+        assertEquals(List.of("Vestido", "Body malha"), cortesDoLote("505/2026"));
+    }
+
+    @Test
+    void deveInformarQualSeraONovoLote() {
+        assertEquals("505/2026", service.buscarNovoLote().numero_lote());
+
+        repositorio.cortes.add(corte("Vestido", "505/2026"));
+        assertEquals("506/2026", service.buscarNovoLote().numero_lote());
+    }
+
+    @Test
+    void naoDevePularLoteQueAindaNaoTemCortes() {
+        Long body = adicionar("Body", false);
+
+        assertEquals("505/2026", service.cadastrarCortes(body, cortes(true, "Body malha")).loteFormatado());
+    }
+
+    @Test
+    void naoDeveCadastrarOsCortesDuasVezes() {
+        Long body = adicionar("Body", false);
+        service.cadastrarCortes(body, cortes(true, "Body malha"));
+
+        assertThrows(InvalidOperationException.class, () -> service.cadastrarCortes(body, cortes(true, "Body malha")));
+        assertEquals(1, repositorio.cortes.size());
+    }
+
+    @Test
+    void deveConcluirNaDataDoUltimoCorte() {
+        LocalDate hoje = LocalDate.now();
+        repositorio.cortes.add(cortado("506/2026", hoje));
+        repositorio.cortes.add(cortado("506/2026", hoje.minusDays(3)));
+        Long body = adicionar("Body", false);
+
+        assertEquals(hoje, service.cadastrar(body, "506/2026").dataDeConclusao());
+    }
+
+    @Test
+    void deveMostrarPrimeiroOsConcluidosMaisRecentes() {
+        LocalDate hoje = LocalDate.now();
+        repositorio.cortes.add(cortado("506/2026", hoje));
+        repositorio.cortes.add(cortado("507/2026", hoje.minusDays(3)));
+        service.cadastrar(adicionar("Recente", false), "506/2026");
+        service.cadastrar(adicionar("Antigo", false), "507/2026");
+
+        List<String> concluidos = service.buscarConcluidos(hoje.minusDays(7), hoje).stream()
+                .map(FilaCorteDtoResponse::nomeModelo)
+                .toList();
+
+        assertEquals(List.of("Recente", "Antigo"), concluidos);
+    }
+
+    @Test
     void deveVoltarParaOLugarDeAntes() {
-        repositorio.andamentos.add(new AndamentoDoLote("506/2026", 1L, 0L));
+        repositorio.cortes.add(corte("Body malha", "506/2026"));
         adicionar("Body", false);
         Long vestido = adicionar("Vestido", false);
         adicionar("Pijama", false);
@@ -175,7 +255,7 @@ class FilaCorteServiceTest {
     void deveRecusarPeriodoInvertido() {
         LocalDate hoje = LocalDate.now();
 
-        assertThrows(IllegalArgumentException.class, () -> service.buscarCadastrados(hoje, hoje.minusDays(1)));
+        assertThrows(IllegalArgumentException.class, () -> service.buscarConcluidos(hoje, hoje.minusDays(1)));
     }
 
     private Long adicionar(String nome, boolean prioridade) {
@@ -186,10 +266,70 @@ class FilaCorteServiceTest {
         return service.buscarFila().stream().map(FilaCorteDtoResponse::nomeModelo).toList();
     }
 
+    private NovosCortesDtoRequest cortes(boolean novoLote, String... nomes) {
+        return new NovosCortesDtoRequest(List.of(nomes), 100, LocalDate.now(), null, novoLote);
+    }
+
+    private List<String> cortesDoLote(String lote) {
+        return repositorio.cortes.stream()
+                .filter(corte -> corte.getLoteFormatado().equals(lote))
+                .map(Corte::getNomeModelo)
+                .toList();
+    }
+
+    private static Corte corte(String nomeModelo, String loteFormatado) {
+        Corte corte = new Corte();
+        corte.setNomeModelo(nomeModelo);
+        corte.setLoteFormatado(loteFormatado);
+        return corte;
+    }
+
+    private static Corte cortado(String loteFormatado, LocalDate dataDeCorte) {
+        Corte corte = corte("Corte", loteFormatado);
+        corte.setCorteStatus(CorteStatus.CORTADO);
+        corte.setDataDeCorte(dataDeCorte);
+        return corte;
+    }
+
+    private class CortesEmMemoria extends CorteService {
+
+        private CortesEmMemoria() {
+            super(null, null, null, null, null, null);
+        }
+
+        @Override
+        public CorteDtoResponse criarCorte(CorteDtoRequest request) {
+            repositorio.cortes.add(corte(request.nomeModelo(), numeroDoLote + "/2026"));
+            return null;
+        }
+    }
+
+    private class LoteEmMemoria extends LoteService {
+
+        private LoteEmMemoria() {
+            super(null);
+        }
+
+        @Override
+        public LoteDtoResponse buscarLote() {
+            return new LoteDtoResponse(1L, numeroDoLote + "/2026", 2026);
+        }
+
+        @Override
+        public Lote buscarLoteModel() {
+            return new Lote(1L, numeroDoLote, 2026);
+        }
+
+        @Override
+        public void incrementarLote() {
+            numeroDoLote++;
+        }
+    }
+
     private static class RepositorioEmMemoria implements FilaCorteRepository {
 
         private final List<FilaCorte> itens = new ArrayList<>();
-        private final List<AndamentoDoLote> andamentos = new ArrayList<>();
+        private final List<Corte> cortes = new ArrayList<>();
         private long ultimoId;
 
         @Override
@@ -207,6 +347,16 @@ class FilaCorteServiceTest {
         }
 
         @Override
+        public Optional<FilaCorte> buscarParaCadastrar(Long id) {
+            return findById(id);
+        }
+
+        @Override
+        public boolean loteTemCortes(String lote) {
+            return cortes.stream().anyMatch(corte -> corte.getLoteFormatado().equals(lote));
+        }
+
+        @Override
         public void delete(FilaCorte item) {
             itens.remove(item);
         }
@@ -217,13 +367,18 @@ class FilaCorteServiceTest {
         }
 
         @Override
-        public List<FilaCorte> buscarCadastrados(LocalDate inicio, LocalDate fim) {
+        public List<FilaCorte> buscarEmCorte() {
             return itens.stream().filter(item -> !item.estaNaFila()).toList();
         }
 
         @Override
-        public List<AndamentoDoLote> buscarAndamento(Collection<String> lotes) {
-            return andamentos.stream().filter(andamento -> lotes.contains(andamento.loteFormatado())).toList();
+        public List<FilaCorte> buscarConcluidos(LocalDate inicio, LocalDate fim) {
+            return itens.stream().filter(item -> !item.estaNaFila()).toList();
+        }
+
+        @Override
+        public List<Corte> buscarCortes(Collection<String> lotes) {
+            return cortes.stream().filter(corte -> lotes.contains(corte.getLoteFormatado())).toList();
         }
 
         @Override

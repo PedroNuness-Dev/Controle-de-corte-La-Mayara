@@ -2,6 +2,7 @@ package com.PedroNunesDev.Controle_de_Corte.controller;
 
 import com.PedroNunesDev.Controle_de_Corte.dto.request.CorteDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.request.CorteUpdateDtoRequest;
+import com.PedroNunesDev.Controle_de_Corte.dto.request.NovosCortesDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.CorteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.service.CorteService;
 import jakarta.validation.Valid;
@@ -108,6 +109,14 @@ public class CorteController {
         CorteDtoResponse corteNovo = corteService.criarCorte(corteDtoRequest);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(corteNovo);
+    }
+
+    @PostMapping("/varios")
+    public ResponseEntity<List<CorteDtoResponse>> criarCortes(@RequestBody @Valid NovosCortesDtoRequest request) {
+
+        logger.debug("Requisição recebida: POST /corte/varios");
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(corteService.criarCortes(request));
     }
 
     /**[

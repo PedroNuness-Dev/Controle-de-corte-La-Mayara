@@ -109,7 +109,7 @@ O backend segue a separação clássica em camadas, com um controller e service 
 | Enfestadores | `EnfestadorController` / `EnfestadorService` | cadastro, ativação/desativação e overview dos enfestadores |
 | Lotes | `LoteController` / `LoteService` | busca (com criação automática) e incremento/decremento do lote do ano vigente |
 | Cortes | `CorteController` / `CorteService` | criação, atualização, busca por mês/status/nome/lote, troca de responsáveis e cancelamento |
-| Fila de cortes | `FilaCorteController` / `FilaCorteService` | modelos pedidos pela gerente: ordem, prioridade, cadastro e andamento do lote |
+| Fila de cortes | `FilaCorteController` / `FilaCorteService` | modelos pedidos pela gerente: ordem, prioridade, cadastro dos cortes e andamento do lote |
 | Relatórios | `RelatorioController` / `RelatorioProducaoService` / `PdfService` | PDFs de produção, por pessoa e de evolução; quantidade de cortes por mês |
 | E-mail | `MailSenderController` / `MailService` | envio de mensagens de suporte por e-mail (HTML) |
 
@@ -128,7 +128,7 @@ Controle-de-Corte-La-Mayara/     # API REST (Spring Boot)
 ├── src/main/java/.../dto/           # request/response
 ├── src/main/java/.../mapper/        # MapStruct
 ├── src/main/java/.../exception/     # handler global de erros
-└── src/main/resources/db/migration/ # scripts Flyway (V1...V5)
+└── src/main/resources/db/migration/ # scripts Flyway (V1...V6)
 
 controle-de-corte-angular/       # Painel web (Angular standalone)
 ├── src/styles/                      # cores, espaçamentos, botões e campos compartilhados

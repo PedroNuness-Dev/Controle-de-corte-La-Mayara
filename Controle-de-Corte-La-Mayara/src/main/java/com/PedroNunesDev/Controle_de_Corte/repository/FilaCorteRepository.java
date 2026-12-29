@@ -1,9 +1,10 @@
 package com.PedroNunesDev.Controle_de_Corte.repository;
 
-import com.PedroNunesDev.Controle_de_Corte.dto.response.AndamentoDoLote;
 import com.PedroNunesDev.Controle_de_Corte.model.Corte;
 import com.PedroNunesDev.Controle_de_Corte.model.FilaCorte;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -21,27 +22,49 @@ public interface FilaCorteRepository extends Repository<FilaCorte, Long> {
 
     void delete(FilaCorte item);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM FilaCorte f WHERE f.id = :id")
+    Optional<FilaCorte> buscarParaCadastrar(@Param("id") Long id);
+
+    @Query("SELECT COUNT(c) > 0 FROM Corte c WHERE c.loteFormatado = :lote")
+    boolean loteTemCortes(@Param("lote") String lote);
+
     @Query("SELECT f FROM FilaCorte f WHERE f.status = NA_FILA ORDER BY f.posicao, f.id")
     List<FilaCorte> buscarFila();
 
     @Query("""
     SELECT f FROM FilaCorte f
     WHERE f.status = CADASTRADO
-    AND f.dataDeCadastro BETWEEN :inicio AND :fim
-    ORDER BY f.dataDeCadastro DESC, f.id DESC
+    AND (
+        f.loteFormatado IS NULL
+        OR EXISTS (SELECT 1 FROM Corte c WHERE c.loteFormatado = f.loteFormatado AND c.corteStatus IN (PENDENTE, ENFESTADO))
+        OR NOT EXISTS (SELECT 1 FROM Corte c WHERE c.loteFormatado = f.loteFormatado AND c.corteStatus = CORTADO)
+    )
+    ORDER BY f.prioridade DESC, f.dataDeCadastro, f.id
 """)
-    List<FilaCorte> buscarCadastrados(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+    List<FilaCorte> buscarEmCorte();
 
     @Query("""
-    SELECT new com.PedroNunesDev.Controle_de_Corte.dto.response.AndamentoDoLote(
-        c.loteFormatado, COUNT(c), SUM(CASE WHEN c.corteStatus = CORTADO THEN 1L ELSE 0L END)
-    )
-    FROM Corte c
+    SELECT f FROM FilaCorte f
+    WHERE f.status = CADASTRADO
+    AND EXISTS (SELECT 1 FROM Corte c WHERE c.loteFormatado = f.loteFormatado AND c.corteStatus = CORTADO)
+    AND NOT EXISTS (SELECT 1 FROM Corte c WHERE c.loteFormatado = f.loteFormatado AND c.corteStatus IN (PENDENTE, ENFESTADO))
+    AND COALESCE(
+        (SELECT MAX(c.dataDeCorte) FROM Corte c WHERE c.loteFormatado = f.loteFormatado AND c.corteStatus = CORTADO),
+        f.dataDeCadastro
+    ) BETWEEN :inicio AND :fim
+""")
+    List<FilaCorte> buscarConcluidos(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    @Query("""
+    SELECT c FROM Corte c
+    LEFT JOIN FETCH c.enfestador
+    LEFT JOIN FETCH c.cortador
     WHERE c.loteFormatado IN :lotes
     AND c.corteStatus <> CANCELADO
-    GROUP BY c.loteFormatado
+    ORDER BY c.id
 """)
-    List<AndamentoDoLote> buscarAndamento(@Param("lotes") Collection<String> lotes);
+    List<Corte> buscarCortes(@Param("lotes") Collection<String> lotes);
 
     @Query("SELECT c FROM Corte c WHERE c.corteStatus <> CANCELADO ORDER BY c.id DESC")
     List<Corte> buscarUltimosCortes(Limit limite);

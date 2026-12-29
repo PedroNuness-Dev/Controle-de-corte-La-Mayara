@@ -1,18 +1,22 @@
 package com.PedroNunesDev.Controle_de_Corte.service;
 
+import com.PedroNunesDev.Controle_de_Corte.dto.request.CorteDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.request.FilaCorteDtoRequest;
-import com.PedroNunesDev.Controle_de_Corte.dto.response.AndamentoDoLote;
+import com.PedroNunesDev.Controle_de_Corte.dto.request.NovosCortesDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.FilaCorteDtoResponse;
+import com.PedroNunesDev.Controle_de_Corte.dto.response.LoteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.LoteRecenteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.enums.FilaCorteStatus;
 import com.PedroNunesDev.Controle_de_Corte.exception.InvalidOperationException;
 import com.PedroNunesDev.Controle_de_Corte.exception.ResourceNotFoundException;
 import com.PedroNunesDev.Controle_de_Corte.model.Corte;
 import com.PedroNunesDev.Controle_de_Corte.model.FilaCorte;
+import com.PedroNunesDev.Controle_de_Corte.model.Lote;
 import com.PedroNunesDev.Controle_de_Corte.repository.FilaCorteRepository;
 import com.PedroNunesDev.Controle_de_Corte.utils.ValidacaoDatas;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -38,6 +43,8 @@ public class FilaCorteService {
 
     private final FilaCorteRepository filaCorteRepository;
     private final ValidacaoDatas validacaoDatas;
+    private final CorteService corteService;
+    private final LoteService loteService;
 
     @Transactional(readOnly = true)
     public List<FilaCorteDtoResponse> buscarFila() {
@@ -46,11 +53,19 @@ public class FilaCorteService {
     }
 
     @Transactional(readOnly = true)
-    public List<FilaCorteDtoResponse> buscarCadastrados(LocalDate dataInicial, LocalDate dataFinal) {
+    public List<FilaCorteDtoResponse> buscarEmCorte() {
+
+        return paraResposta(filaCorteRepository.buscarEmCorte());
+    }
+
+    @Transactional(readOnly = true)
+    public List<FilaCorteDtoResponse> buscarConcluidos(LocalDate dataInicial, LocalDate dataFinal) {
 
         validacaoDatas.validarDatas(dataInicial, dataFinal);
 
-        return paraResposta(filaCorteRepository.buscarCadastrados(dataInicial, dataFinal));
+        return paraResposta(filaCorteRepository.buscarConcluidos(dataInicial, dataFinal)).stream()
+                .sorted(Comparator.comparing(FilaCorteDtoResponse::dataDeConclusao).thenComparing(FilaCorteDtoResponse::id).reversed())
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -67,6 +82,17 @@ public class FilaCorteService {
         return cortesPorLote.entrySet().stream()
                 .map(lote -> new LoteRecenteDtoResponse(lote.getKey(), lote.getValue()))
                 .toList();
+    }
+
+    @Transactional
+    public LoteDtoResponse buscarNovoLote() {
+
+        LoteDtoResponse atual = loteService.buscarLote();
+        if (!filaCorteRepository.loteTemCortes(atual.numero_lote())) return atual;
+
+        Lote lote = loteService.buscarLoteModel();
+
+        return new LoteDtoResponse(lote.getId(), (lote.getNumero_lote() + 1) + "/" + lote.getAno(), lote.getAno());
     }
 
     @Transactional
@@ -119,13 +145,30 @@ public class FilaCorteService {
     @Transactional
     public FilaCorteDtoResponse cadastrar(Long id, String loteFormatado) {
 
-        FilaCorte item = buscarItem(id);
-        if (!item.estaNaFila()) {
-            throw new InvalidOperationException("Este modelo já foi marcado como cadastrado");
-        }
+        FilaCorte item = buscarParaCadastrar(id);
 
         item.cadastrar(validarLote(loteFormatado), LocalDate.now());
         log.info("Modelo [{}] marcado como cadastrado no lote [{}]", item.getNomeModelo(), item.getLoteFormatado());
+
+        return paraResposta(item);
+    }
+
+    @CacheEvict(value = {"cortesPorMes", "cortesPorMesEStatus"}, allEntries = true)
+    @Transactional
+    public FilaCorteDtoResponse cadastrarCortes(Long id, NovosCortesDtoRequest request) {
+
+        FilaCorte item = buscarParaCadastrar(id);
+        String lote = prepararLote(request.novoLote());
+
+        request.cortes().forEach(nome -> corteService.criarCorte(new CorteDtoRequest(
+                request.dataDeRegistro(),
+                nome.strip(),
+                request.quantidade(),
+                textoOuNulo(request.observacao())
+        )));
+
+        item.cadastrar(lote, LocalDate.now());
+        log.info("Modelo [{}] cadastrado com [{}] cortes no lote [{}]", item.getNomeModelo(), request.cortes().size(), lote);
 
         return paraResposta(item);
     }
@@ -171,6 +214,27 @@ public class FilaCorteService {
 
         return filaCorteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Este modelo não está mais na fila"));
+    }
+
+    private FilaCorte buscarParaCadastrar(Long id) {
+
+        FilaCorte item = filaCorteRepository.buscarParaCadastrar(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Este modelo não está mais na fila"));
+
+        if (!item.estaNaFila()) {
+            throw new InvalidOperationException("Este modelo já foi marcado como cadastrado");
+        }
+        return item;
+    }
+
+    private String prepararLote(boolean novoLote) {
+
+        String loteAtual = loteService.buscarLote().numero_lote();
+        if (!novoLote || !filaCorteRepository.loteTemCortes(loteAtual)) return loteAtual;
+
+        loteService.incrementarLote();
+
+        return loteService.buscarLote().numero_lote();
     }
 
     private void preencher(FilaCorte item, FilaCorteDtoRequest request) {
@@ -221,7 +285,7 @@ public class FilaCorteService {
     private String validarLote(String loteFormatado) {
 
         String lote = textoOuNulo(loteFormatado);
-        if (lote != null && filaCorteRepository.buscarAndamento(List.of(lote)).isEmpty()) {
+        if (lote != null && filaCorteRepository.buscarCortes(List.of(lote)).isEmpty()) {
             throw new InvalidOperationException("Nenhum corte encontrado no lote " + lote);
         }
         return lote;
@@ -244,12 +308,17 @@ public class FilaCorteService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
-        Map<String, AndamentoDoLote> andamentos = lotes.isEmpty() ? Collections.emptyMap() :
-                filaCorteRepository.buscarAndamento(lotes).stream()
-                        .collect(Collectors.toMap(AndamentoDoLote::loteFormatado, Function.identity()));
+        Map<String, List<Corte>> cortesPorLote = lotes.isEmpty() ? Collections.emptyMap() :
+                filaCorteRepository.buscarCortes(lotes).stream()
+                        .collect(Collectors.groupingBy(Corte::getLoteFormatado));
 
         return itens.stream()
-                .map(item -> FilaCorteDtoResponse.de(item, andamentos.get(item.getLoteFormatado())))
+                .map(item -> FilaCorteDtoResponse.de(item, cortesDoItem(item, cortesPorLote)))
                 .toList();
+    }
+
+    private List<Corte> cortesDoItem(FilaCorte item, Map<String, List<Corte>> cortesPorLote) {
+
+        return item.getLoteFormatado() == null ? List.of() : cortesPorLote.getOrDefault(item.getLoteFormatado(), List.of());
     }
 }

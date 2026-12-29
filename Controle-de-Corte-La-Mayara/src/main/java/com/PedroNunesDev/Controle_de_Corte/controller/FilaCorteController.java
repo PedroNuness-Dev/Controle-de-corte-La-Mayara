@@ -2,8 +2,10 @@ package com.PedroNunesDev.Controle_de_Corte.controller;
 
 import com.PedroNunesDev.Controle_de_Corte.dto.request.FilaCorteDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.request.LoteDaFilaDtoRequest;
+import com.PedroNunesDev.Controle_de_Corte.dto.request.NovosCortesDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.request.OrdemDaFilaDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.FilaCorteDtoResponse;
+import com.PedroNunesDev.Controle_de_Corte.dto.response.LoteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.LoteRecenteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.service.FilaCorteService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,19 +33,31 @@ public class FilaCorteController {
         return ResponseEntity.ok(filaCorteService.buscarFila());
     }
 
-    @GetMapping("/cadastrados")
-    public ResponseEntity<List<FilaCorteDtoResponse>> buscarCadastrados(
+    @GetMapping("/em-corte")
+    public ResponseEntity<List<FilaCorteDtoResponse>> buscarEmCorte() {
+
+        return ResponseEntity.ok(filaCorteService.buscarEmCorte());
+    }
+
+    @GetMapping("/concluidos")
+    public ResponseEntity<List<FilaCorteDtoResponse>> buscarConcluidos(
             @RequestParam LocalDate dataInicial,
             @RequestParam LocalDate dataFinal
     ) {
 
-        return ResponseEntity.ok(filaCorteService.buscarCadastrados(dataInicial, dataFinal));
+        return ResponseEntity.ok(filaCorteService.buscarConcluidos(dataInicial, dataFinal));
     }
 
     @GetMapping("/lotes-recentes")
     public ResponseEntity<List<LoteRecenteDtoResponse>> buscarLotesRecentes() {
 
         return ResponseEntity.ok(filaCorteService.buscarLotesRecentes());
+    }
+
+    @GetMapping("/novo-lote")
+    public ResponseEntity<LoteDtoResponse> buscarNovoLote() {
+
+        return ResponseEntity.ok(filaCorteService.buscarNovoLote());
     }
 
     @PostMapping
@@ -68,6 +82,12 @@ public class FilaCorteController {
     public ResponseEntity<FilaCorteDtoResponse> mudarPrioridade(@PathVariable Long id, @RequestParam boolean ativa) {
 
         return ResponseEntity.ok(filaCorteService.mudarPrioridade(id, ativa));
+    }
+
+    @PostMapping("/{id}/cortes")
+    public ResponseEntity<FilaCorteDtoResponse> cadastrarCortes(@PathVariable Long id, @RequestBody @Valid NovosCortesDtoRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(filaCorteService.cadastrarCortes(id, request));
     }
 
     @PatchMapping("/{id}/cadastrar")

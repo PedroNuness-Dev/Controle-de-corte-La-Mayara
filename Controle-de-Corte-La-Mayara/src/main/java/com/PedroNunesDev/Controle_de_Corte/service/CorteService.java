@@ -2,6 +2,7 @@ package com.PedroNunesDev.Controle_de_Corte.service;
 
 import com.PedroNunesDev.Controle_de_Corte.dto.request.CorteDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.request.CorteUpdateDtoRequest;
+import com.PedroNunesDev.Controle_de_Corte.dto.request.NovosCortesDtoRequest;
 import com.PedroNunesDev.Controle_de_Corte.dto.response.CorteDtoResponse;
 import com.PedroNunesDev.Controle_de_Corte.enums.CorteStatus;
 import com.PedroNunesDev.Controle_de_Corte.exception.ResourceNotFoundException;
@@ -191,6 +192,22 @@ public class CorteService {
         Corte corteSalvo = corteRepository.save(corte);
 
         return corteMapper.toDto(corteSalvo);
+    }
+
+    @CacheEvict(value = {"cortesPorMes", "cortesPorMesEStatus"}, allEntries = true)
+    @Transactional
+    public List<CorteDtoResponse> criarCortes(NovosCortesDtoRequest request){
+
+        if (request.novoLote()) loteService.incrementarLote();
+
+        return request.cortes().stream()
+                .map(nome -> criarCorte(new CorteDtoRequest(
+                        request.dataDeRegistro(),
+                        nome.strip(),
+                        request.quantidade(),
+                        request.observacao()
+                )))
+                .toList();
     }
 
     @CacheEvict(value = {"cortesPorMes", "cortesPorMesEStatus"}, allEntries = true)
