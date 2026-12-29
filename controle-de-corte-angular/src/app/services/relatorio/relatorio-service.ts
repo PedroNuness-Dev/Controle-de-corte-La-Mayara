@@ -3,12 +3,18 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, from, Observable, switchMap, throwError } from 'rxjs';
 import { semAvisoDeErro } from '../../interceptors/erro-interceptor';
 import { QuantidadeDeCortes } from '../../interfaces/corte/QuantidadeDeCortesResponse';
+import { PedidoDeRelatorio, TipoDeRelatorio } from '../../interfaces/relatorio/PedidoDeRelatorio';
+
+const CAMINHO: Record<TipoDeRelatorio, string> = {
+  resumo: 'cortes',
+  pessoas: 'pessoas',
+  evolucao: 'evolucao',
+};
 
 @Injectable({
   providedIn: 'root',
 })
 export class RelatorioService {
-
   private http = inject(HttpClient);
 
   private url = `http://${window.location.hostname}:8080/relatorio`;
@@ -18,19 +24,21 @@ export class RelatorioService {
     return this.http.get<QuantidadeDeCortes>(`${this.url}/quantidade/registros`, { params });
   }
 
-  /** Busca o PDF do relatório de cortes como Blob. */
-  gerarRelatorioCortesPdf(dataInicial: Date | string, dataFinal: Date | string): Observable<Blob> {
-    const params = new HttpParams()
-      .set('dataInicial', this.formatarData(dataInicial))
-      .set('dataFinal', this.formatarData(dataFinal));
+  gerarPdf(pedido: PedidoDeRelatorio): Observable<Blob> {
+    const { tipo, dataInicial, dataFinal } = pedido;
+    const params = { dataInicial, dataFinal, ...this.filtrosDoTipo(pedido) };
 
     return this.http
-      .get(`${this.url}/cortes/pdf`, { params, responseType: 'blob', context: semAvisoDeErro() })
-      .pipe(catchError(erro => this.tratarErroBlob(erro)));
+      .get(`${this.url}/${CAMINHO[tipo]}/pdf`, {
+        params,
+        responseType: 'blob',
+        context: semAvisoDeErro(),
+      })
+      .pipe(catchError((erro) => this.tratarErroBlob(erro)));
   }
 
   /** Download automático do Blob. */
-  baixarArquivo(blob: Blob, nomeArquivo = 'relatorio-cortes.pdf'): void {
+  baixarArquivo(blob: Blob, nomeArquivo: string): void {
     const objectUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = objectUrl;
@@ -41,13 +49,20 @@ export class RelatorioService {
     URL.revokeObjectURL(objectUrl);
   }
 
-  /** Converte Date ou string em 'yyyy-MM-dd' sem sofrer com fuso (UTC). */
-  private formatarData(data: Date | string): string {
-    if (typeof data === 'string') return data.substring(0, 10);
-    const ano = data.getFullYear();
-    const mes = String(data.getMonth() + 1).padStart(2, '0');
-    const dia = String(data.getDate()).padStart(2, '0');
-    return `${ano}-${mes}-${dia}`;
+  private filtrosDoTipo({
+    tipo,
+    listarLotes,
+    cortadores,
+    enfestadores,
+  }: PedidoDeRelatorio): Record<string, string | boolean> {
+    switch (tipo) {
+      case 'resumo':
+        return { listarLotes };
+      case 'pessoas':
+        return { cortadores: cortadores.join(), enfestadores: enfestadores.join() };
+      case 'evolucao':
+        return {};
+    }
   }
 
   /**
@@ -57,14 +72,16 @@ export class RelatorioService {
   private tratarErroBlob(erro: HttpErrorResponse): Observable<never> {
     if (erro.error instanceof Blob) {
       return from(erro.error.text()).pipe(
-        switchMap(texto => {
+        switchMap((texto) => {
           let mensagem = texto;
           try {
             const json = JSON.parse(texto);
             mensagem = json.message ?? json.mensagem ?? json.detail ?? texto;
-          } catch { /* não era JSON, usa o texto cru */ }
+          } catch {
+            /* não era JSON, usa o texto cru */
+          }
           return throwError(() => new Error(mensagem || 'Erro ao gerar o relatório.'));
-        })
+        }),
       );
     }
     return throwError(() => erro);

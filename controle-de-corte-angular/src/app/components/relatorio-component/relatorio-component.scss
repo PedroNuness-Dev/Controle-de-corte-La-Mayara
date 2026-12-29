@@ -22,7 +22,7 @@ fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: start;
-  gap: 16px;
+  gap: 20px 16px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -33,24 +33,96 @@ fieldset {
   }
 }
 
+.tipos,
+.equipe,
 .acoes {
-  display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+}
 
-  .botao {
-    padding: 0 12px;
+.opcoes {
+  display: grid;
+  gap: 10px;
+
+  @include a-partir-de-tablet {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .opcao {
+    align-items: flex-start;
+    height: 100%;
+    padding: 12px;
+  }
+
+  input {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    color: var(--tinta-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+.lista-de-lotes {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--altura-controle);
+  font-weight: 700;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--marca);
   }
 
   @media (min-width: 1024px) {
-    display: flex;
     grid-column: auto;
+    margin: 27px 0 0 12px;
+  }
+}
+
+.equipe {
+  display: grid;
+  gap: 20px 32px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.falta-pessoa {
+  grid-column: 1 / -1;
+  color: var(--erro);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  .botao {
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  @include a-partir-de-tablet {
+    display: flex;
     justify-content: flex-end;
-    padding-top: 27px;
 
     .botao {
-      padding: 0 20px;
+      gap: 8px;
+      padding: 0 24px;
     }
   }
 }

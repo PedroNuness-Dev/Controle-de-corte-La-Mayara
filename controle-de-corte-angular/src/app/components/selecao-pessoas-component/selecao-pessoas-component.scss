@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--altura-controle);
+
+  button {
+    min-height: var(--altura-controle);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--marca);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.pessoas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
+}
+
+.opcao span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+small {
+  color: var(--tinta-suave);
+  font-weight: 600;
+}

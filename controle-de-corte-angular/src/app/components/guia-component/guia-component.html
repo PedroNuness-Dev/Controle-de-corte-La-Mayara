@@ -392,83 +392,82 @@
   <section #relatorios>
     <h2>Relatórios</h2>
     <details>
-      <summary>O que é o relatório de cortes?</summary>
+      <summary>Quais relatórios existem?</summary>
       <div class="resposta">
-        <p>
-          É um documento em PDF que resume a produção de um período escolhido por você. Ele reúne o
-          total de peças, a quantidade de cortes em cada status e o desempenho de cada cortador e
-          enfestador, sendo ideal para conferência, fechamento de período e impressão.
-        </p>
+        <ul>
+          <li>
+            <strong>Resumo da produção</strong>: peças produzidas, cortes por status e participação
+            da equipe, em uma página.
+          </li>
+          <li>
+            <strong>Por pessoa</strong>: cortes, peças e participação de cada cortador ou
+            enfestador, em uma página por pessoa.
+          </li>
+          <li>
+            <strong>Evolução dos registros</strong>: cortes registrados e lotes novos ao longo do
+            período, com gráfico.
+          </li>
+        </ul>
       </div>
     </details>
     <details>
       <summary>Como gerar um relatório?</summary>
       <div class="resposta">
         <p>
-          Acesse a tela <strong>Relatórios</strong> no menu, informe a
-          <strong>Data inicial</strong> e a <strong>Data final</strong> e escolha uma das opções:
-          <strong>Visualizar</strong> abre o PDF na própria tela, sem baixar nada, e
-          <strong>Baixar PDF</strong> salva o arquivo no seu dispositivo. Ao abrir a tela, o período
-          já vem preenchido do primeiro dia do mês atual até hoje.
+          Na tela <strong>Relatórios</strong>, escolha o tipo e o período.
+          <strong>Visualizar</strong> abre o PDF na própria tela, e
+          <strong>Baixar PDF</strong> salva o arquivo no seu dispositivo.
+        </p>
+        <p>
+          No relatório por pessoa, marque quem deve aparecer. Quem corta e também enfesta aparece
+          nas duas listas, e cada função sai em uma página.
         </p>
       </div>
     </details>
     <details>
-      <summary>Posso baixar o relatório depois de visualizá-lo?</summary>
+      <summary>Como as peças produzidas são contadas?</summary>
       <div class="resposta">
         <p>
-          Sim. Com a pré-visualização aberta, o botão <strong>Baixar PDF</strong> reaproveita o
-          relatório que já foi gerado, sem precisar consultar o sistema novamente. Use
-          <strong>Fechar</strong> para esconder a pré-visualização. O arquivo baixado leva o período
-          no nome, por exemplo: <em>relatorio-cortes_2026-09-01_a_2026-10-08.pdf</em>.
+          Cada lote é um modelo e conta uma única vez, mesmo com vários cortes. Ele só entra quando
+          <strong>todos os cortes estão cortados</strong>. Se os cortes têm quantidades diferentes,
+          vale a menor.
+        </p>
+        <p class="nota">Cortes cancelados não entram na conta de lotes nem na da equipe.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Em que mês um lote é contado?</summary>
+      <div class="resposta">
+        <p>
+          No mês do <strong>primeiro corte registrado</strong> no lote. Se outro corte do mesmo lote
+          for registrado depois, ele aparece junto na lista de lotes, com o aviso "fora do período".
+        </p>
+        <p class="nota">
+          Um lote registrado em outubro e terminado em novembro aumenta o número de outubro. Por
+          isso, o mesmo relatório pode mudar se for emitido de novo.
         </p>
       </div>
     </details>
     <details>
-      <summary>O que aparece no relatório?</summary>
-      <div class="resposta">
-        <p>O PDF é organizado em blocos:</p>
-        <ul>
-          <li>
-            <strong>Peças no período</strong> — soma da quantidade de peças dos cortes do período.
-          </li>
-          <li>
-            <strong>Resumo por status</strong> — total de cortes e quantos estão
-            <strong>Pendentes</strong>, <strong>Enfestados</strong>, <strong>Cortados</strong> e
-            <strong>Cancelados</strong>, cada um com seu percentual.
-          </li>
-          <li>
-            <strong>Barra de distribuição</strong> — uma barra colorida que mostra, de forma visual,
-            a proporção de cada status.
-          </li>
-          <li>
-            <strong>Cortadores e enfestadores</strong> — quantos cortes cada pessoa realizou e sua
-            participação (%) no total, separados entre <strong>ativos</strong> e
-            <strong>inativos</strong>.
-          </li>
-        </ul>
-      </div>
-    </details>
-    <details>
-      <summary>Por que a soma das participações pode ficar abaixo de 100%?</summary>
+      <summary>O que é a lista de lotes?</summary>
       <div class="resposta">
         <p>
-          A participação de cada pessoa é calculada sobre o total de cortes do período. Cortes
-          <strong>pendentes</strong> ainda não têm cortador, e cortes pendentes ou cancelados podem
-          não ter enfestador. Esses cortes entram no total, mas não pertencem a nenhuma pessoa, por
-          isso a soma pode ficar abaixo de 100%.
+          É um detalhamento opcional do resumo. Mostra cada corte dos lotes concluídos e dos
+          incompletos, com quem enfestou, quem cortou e a situação.
         </p>
-        <p class="nota">Isso é esperado e não indica erro.</p>
+        <p>
+          Em períodos de mais de 3 meses, o PDF pode ficar com muitas páginas. O sistema avisa e
+          deixa gerar mesmo assim.
+        </p>
       </div>
     </details>
     <details>
-      <summary>Quais períodos são aceitos?</summary>
+      <summary>Com o que a produção é comparada?</summary>
       <div class="resposta">
         <p>
-          Basta que as duas datas estejam preenchidas e que a
-          <strong>data inicial não seja maior que a final</strong>. Caso contrário, o sistema avisa
-          e não gera o relatório. Assim como no histórico, o período é baseado na data de registro
-          dos cortes.
+          Com o período anterior de mesmo tamanho: outubro com setembro, ou 10 dias com os 10
+          anteriores. A comparação não aparece se o período ainda não terminou ou se não houve
+          produção no anterior.
         </p>
       </div>
     </details>

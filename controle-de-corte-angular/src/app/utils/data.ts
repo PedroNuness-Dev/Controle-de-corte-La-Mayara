@@ -41,3 +41,9 @@ export function mesesEntre(inicio: MesDeReferencia, fim: MesDeReferencia): numbe
 export function nomeDoMes({ ano, mes }: MesDeReferencia): string {
   return new Date(ano, mes - 1).toLocaleDateString('pt-BR', { month: 'long' });
 }
+
+/** Recebe datas em yyyy-MM-dd. */
+export function passaDeMeses(inicio: string, fim: string, meses: number): boolean {
+  const [ano, mes, dia] = inicio.split('-').map(Number);
+  return fim >= paraIso(new Date(ano, mes - 1 + meses, dia));
+}

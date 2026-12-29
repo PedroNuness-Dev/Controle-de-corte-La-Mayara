@@ -1,10 +1,24 @@
 <div class="pagina">
   <app-cabecalho-component titulo="Relatórios">
-    <p descricao>Peças, cortes por status e participação de cada pessoa no período</p>
+    <p descricao>Escolha o relatório e o período, veja na tela ou baixe em PDF</p>
   </app-cabecalho-component>
 
   <form [formGroup]="formulario" (ngSubmit)="visualizar()">
     <fieldset [disabled]="gerando()">
+      <app-campo-component class="tipos" rotulo="Relatório" [grupo]="true">
+        <div class="opcoes">
+          @for (tipo of tipos; track tipo.valor) {
+            <label class="opcao">
+              <input type="radio" [value]="tipo.valor" formControlName="tipo" />
+              <span>
+                {{ tipo.titulo }}
+                <small>{{ tipo.texto }}</small>
+              </span>
+            </label>
+          }
+        </div>
+      </app-campo-component>
+
       <app-campo-component rotulo="Data inicial" [controle]="campos.dataInicial">
         <input type="date" class="entrada" formControlName="dataInicial" />
       </app-campo-component>
@@ -12,6 +26,32 @@
       <app-campo-component rotulo="Data final" [controle]="campos.dataFinal">
         <input type="date" class="entrada" formControlName="dataFinal" />
       </app-campo-component>
+
+      @switch (campos.tipo.value) {
+        @case ('resumo') {
+          <label class="lista-de-lotes">
+            <input type="checkbox" formControlName="listarLotes" />
+            Incluir a lista de lotes, com cada corte
+          </label>
+        }
+        @case ('pessoas') {
+          <div class="equipe">
+            <app-selecao-pessoas-component
+              titulo="Cortadores"
+              funcao="cortador"
+              [(selecionados)]="cortadores"
+            />
+            <app-selecao-pessoas-component
+              titulo="Enfestadores"
+              funcao="enfestador"
+              [(selecionados)]="enfestadores"
+            />
+            @if (faltaPessoa()) {
+              <p class="falta-pessoa" role="alert">Marque pelo menos uma pessoa</p>
+            }
+          </div>
+        }
+      }
 
       <div class="acoes">
         <button type="submit" class="botao botao-primario">

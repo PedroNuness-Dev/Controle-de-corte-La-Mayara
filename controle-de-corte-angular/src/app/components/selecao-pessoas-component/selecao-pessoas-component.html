@@ -1,0 +1,38 @@
+<div role="group" [attr.aria-label]="titulo()">
+  <div class="topo">
+    <h3>{{ titulo() }}</h3>
+    @if (pessoas().length) {
+      <button type="button" (click)="alternarTodos()">
+        {{ todosSelecionados() ? 'Desmarcar todos' : 'Marcar todos' }}
+      </button>
+    }
+  </div>
+
+  @if (pessoas().length) {
+    <div class="pessoas">
+      @for (pessoa of pessoas(); track pessoa.id) {
+        <label class="opcao">
+          <input
+            type="checkbox"
+            [checked]="selecionados().includes(pessoa.id)"
+            (change)="alternar(pessoa.id)"
+          />
+          <span>
+            {{ pessoa.nome }}
+            @if (pessoa.inativa) {
+              <small>inativo</small>
+            }
+          </span>
+        </label>
+      }
+    </div>
+  } @else {
+    <app-estado-lista-component
+      [assunto]="titulo().toLowerCase()"
+      [carregando]="carregando()"
+      [erro]="falhou()"
+      mensagem="Ninguém cadastrado."
+      (tentarDeNovo)="carregar()"
+    />
+  }
+</div>
