@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 const DESTINOS = [
   { rota: '/cortes', rotulo: 'Cortes', icone: 'content_cut' },
@@ -9,6 +11,10 @@ const DESTINOS = [
   { rota: '/suporte', rotulo: 'Suporte', icone: 'support_agent' },
 ] as const;
 
+function posicao(url: string): number {
+  return DESTINOS.findIndex(({ rota }) => url.startsWith(rota));
+}
+
 @Component({
   selector: 'app-navbar-component',
   imports: [RouterLink, RouterLinkActive],
@@ -16,5 +22,14 @@ const DESTINOS = [
   styleUrl: './navbar-component.scss',
 })
 export class NavbarComponent {
+  private readonly router = inject(Router);
+
   protected readonly destinos = DESTINOS;
+  protected readonly paraEsquerda = toSignal(
+    this.router.events.pipe(
+      filter((evento) => evento instanceof NavigationStart),
+      map((evento) => posicao(evento.url) < posicao(this.router.url)),
+    ),
+    { initialValue: false },
+  );
 }

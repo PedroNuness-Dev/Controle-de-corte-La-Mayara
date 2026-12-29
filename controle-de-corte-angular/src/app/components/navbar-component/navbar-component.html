@@ -3,7 +3,7 @@
     <img src="logo-la-mayara.png" alt="La Mayara Baby, página inicial" width="743" height="346" />
   </a>
 
-  <nav aria-label="Menu principal">
+  <nav aria-label="Menu principal" [class.para-esquerda]="paraEsquerda()">
     @for (destino of destinos; track destino.rota) {
       <a [routerLink]="destino.rota" routerLinkActive="ativo" ariaCurrentWhenActive="page">
         <span class="material-icons-outlined" aria-hidden="true">{{ destino.icone }}</span>

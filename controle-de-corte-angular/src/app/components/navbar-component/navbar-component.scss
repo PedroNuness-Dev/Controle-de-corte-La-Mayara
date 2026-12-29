@@ -16,9 +16,10 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--altura-topo);
+  padding-top: calc(env(safe-area-inset-top) + 16px);
 
   @include a-partir-de-tablet {
+    height: var(--altura-topo);
     justify-content: space-between;
     box-sizing: border-box;
     max-width: calc(var(--largura-pagina) - 48px);
@@ -38,12 +39,11 @@ header {
   img {
     display: block;
     width: auto;
-    height: 52px;
+    height: 84px;
     filter: drop-shadow(0 2px 3px rgb(51 32 43 / 22%));
     transition: rotate 0.25s;
 
     @include a-partir-de-tablet {
-      height: 84px;
       margin-bottom: -20px;
       rotate: -3deg;
     }
@@ -145,30 +145,107 @@ nav a {
   }
 }
 
-/* A pílula rosa desliza até o item ativo; sem suporte, vale o fundo do próprio link. */
+/*
+ * A pílula rosa desliza até o item ativo. A borda da frente sai antes e a de trás vem
+ * atrasada e balança, então ela estica e volta. Sem suporte, vale o fundo do próprio link.
+ */
 @supports (anchor-name: --item-ativo) {
-  @include a-partir-de-tablet {
-    nav::before {
+  nav {
+    --frente: 420ms
+      linear(
+        0,
+        0.096,
+        0.294,
+        0.505,
+        0.685,
+        0.822,
+        0.915,
+        0.972,
+        1.003,
+        1.016,
+        1.02,
+        1.018,
+        1.014,
+        1.01,
+        1.006,
+        1.004,
+        1.002,
+        1.001,
+        1,
+        1,
+        1,
+        1,
+        1
+      );
+    --tras: 800ms
+      linear(
+        0,
+        0.099,
+        0.312,
+        0.546,
+        0.748,
+        0.897,
+        0.993,
+        1.044,
+        1.062,
+        1.061,
+        1.049,
+        1.034,
+        1.02,
+        1.01,
+        1.002,
+        0.998,
+        0.996,
+        0.996,
+        0.997,
+        0.998,
+        0.998,
+        0.999,
+        1
+      );
+
+    &::before {
       position: absolute;
       top: anchor(top);
       right: anchor(right);
       bottom: anchor(bottom);
       left: anchor(left);
-      border-radius: 14px;
+      border-radius: 99px;
       background: var(--marca);
       content: '';
       position-anchor: --item-ativo;
       transition:
-        left 0.3s cubic-bezier(0.3, 0.9, 0.3, 1),
-        right 0.3s cubic-bezier(0.3, 0.9, 0.3, 1);
+        left var(--tras),
+        right var(--frente);
+
+      @include a-partir-de-tablet {
+        border-radius: 14px;
+      }
     }
 
-    nav a.ativo {
+    &.para-esquerda::before {
+      transition:
+        left var(--frente),
+        right var(--tras);
+    }
+  }
+
+  nav a {
+    position: relative;
+  }
+
+  nav a.ativo {
+    .material-icons-outlined {
+      background: none;
+      anchor-name: --item-ativo;
+    }
+
+    @include a-partir-de-tablet {
       background: none;
       anchor-name: --item-ativo;
 
       .material-icons-outlined {
-        background: none;
+        anchor-name: none;
       }
     }
   }
