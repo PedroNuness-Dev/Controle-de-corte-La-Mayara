@@ -235,6 +235,7 @@ MYSQL_DATABASE=<nome-do-banco>
 | `GET` | `/corte/buscar/mes?mes=&ano=` | lista cortes de um mês/ano (ou do mês atual) |
 | `GET` | `/corte/buscar/mes/status?status=` | filtra cortes por status em um mês/ano |
 | `GET` | `/corte/buscar?tipo=` | busca cortes por nome do modelo ou número de lote |
+| `GET` | `/corte/buscar/quantidades-diferentes` | cortes dos lotes em que nem todos têm a mesma quantidade |
 | `POST` | `/corte` | registra um novo corte |
 | `PUT` | `/corte/atualizar/{id}` | atualiza dados de um corte |
 | `PUT` | `/corte/{idCorte}/enfestador/{idEnfestador}` | atribui/troca o enfestador do corte |
