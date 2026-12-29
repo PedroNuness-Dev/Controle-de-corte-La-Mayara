@@ -152,6 +152,18 @@ public class CorteService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<CorteDtoResponse> buscarDeLotesComQuantidadesDiferentes(){
+
+        List<Corte> cortes = corteRepository.buscarDeLotesComQuantidadesDiferentes();
+
+        log.info("Busca efetuada com sucesso, com um total de [{}] cortes em lotes com quantidades diferentes", cortes.size());
+
+        return cortes.stream()
+                .map(corteMapper::toDto)
+                .toList();
+    }
+
     private Integer verificarMes(Integer mes){
 
         if (mes < 1 || mes > 12) {

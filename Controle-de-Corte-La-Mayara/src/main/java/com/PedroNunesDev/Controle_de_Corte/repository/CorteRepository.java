@@ -39,6 +39,19 @@ public interface CorteRepository extends JpaRepository<Corte,Long> {
 
 
     @Query("""
+    SELECT c FROM Corte c
+    WHERE c.corteStatus <> CANCELADO
+    AND c.loteFormatado IN (
+        SELECT d.loteFormatado FROM Corte d
+        WHERE d.corteStatus <> CANCELADO
+        GROUP BY d.loteFormatado
+        HAVING MIN(d.quantidadeTotal) <> MAX(d.quantidadeTotal)
+    )
+    ORDER BY c.dataDeRegistro, c.nomeModelo
+""")
+    List<Corte> buscarDeLotesComQuantidadesDiferentes();
+
+    @Query("""
     SELECT
      COUNT(c),
      COALESCE(SUM(CASE WHEN c.corteStatus = 'PENDENTE' THEN 1 ELSE 0 END),0),

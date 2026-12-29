@@ -84,6 +84,18 @@ public class CorteController {
     }
 
     /**
+     * Busca os cortes dos lotes em que nem todos têm a mesma quantidade, de qualquer mês. Ignora os cancelados.
+     * @return Lista de cortes desses lotes
+     */
+    @GetMapping("/buscar/quantidades-diferentes")
+    public ResponseEntity<List<CorteDtoResponse>> buscarDeLotesComQuantidadesDiferentes(){
+
+        logger.debug("Requisição recebida: GET /corte/buscar/quantidades-diferentes");
+
+        return ResponseEntity.ok(corteService.buscarDeLotesComQuantidadesDiferentes());
+    }
+
+    /**
      * Cria um novo corte.
      * @param corteDtoRequest Dados do novo corte
      * @return Corte criado com status 201
