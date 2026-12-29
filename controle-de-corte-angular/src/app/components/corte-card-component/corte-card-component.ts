@@ -24,9 +24,11 @@ export class CorteCardComponent {
   readonly enfestadores = input.required<EnfestadorResponse[]>();
   readonly recente = input(false);
   readonly outroMes = input('');
+  readonly divergente = input(false);
   readonly editando = input(false);
   readonly salvando = input(false);
 
+  readonly verDivergencia = output<void>();
   readonly editar = output<void>();
   readonly salvar = output<CorteUpdateRequest>();
   readonly cancelarEdicao = output<void>();

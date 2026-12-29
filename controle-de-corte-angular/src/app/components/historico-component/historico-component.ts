@@ -4,6 +4,7 @@ import { finalize, Subscription } from 'rxjs';
 import { CorteResponse } from '../../interfaces/corte/CorteResponse';
 import { StatusCorte } from '../../interfaces/corte/StatusCorte';
 import { CorteService } from '../../services/corte/corte-service';
+import { DivergenciaService } from '../../services/divergencia/divergencia-service';
 import { mesDe, mesDoInput, mesParaInput, nomeDoMes } from '../../utils/data';
 import { contemTexto } from '../../utils/texto';
 import { CabecalhoComponent } from '../cabecalho-component/cabecalho-component';
@@ -38,6 +39,7 @@ const filtrarPorStatus = (cortes: CorteResponse[], status: FiltroStatus) =>
 })
 export class HistoricoComponent {
   private readonly corteService = inject(CorteService);
+  private readonly divergenciaService = inject(DivergenciaService);
 
   protected readonly mesMaximo = mesParaInput(mesDe(new Date()));
   protected readonly mesSelecionado = signal(this.mesMaximo);
@@ -108,6 +110,7 @@ export class HistoricoComponent {
 
     this.falhou.set(false);
     this.carregando.set(true);
+    this.divergenciaService.atualizar();
 
     this.buscaEmAndamento?.unsubscribe();
     this.buscaEmAndamento = this.corteService

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmacaoService } from '../../services/confirmacao/confirmacao-service';
+import { DivergenciaService } from '../../services/divergencia/divergencia-service';
 import { corteDeTeste } from '../../testes/corte-de-teste';
 import { ListaCortesComponent } from './lista-cortes-component';
 
@@ -58,5 +59,35 @@ describe('ListaCortesComponent', () => {
 
     const [exclusao] = exclusoes();
     expect(exclusao.request.url).toContain('/corte/1');
+  });
+
+  describe('lote com quantidades diferentes', () => {
+    const cards = () => fixture.nativeElement.querySelectorAll('app-corte-card-component');
+
+    beforeEach(() => {
+      const malha = corteDeTeste({ id: 1, loteFormatado: '201/2026', quantidadeTotal: 380 });
+      const ribana = corteDeTeste({ id: 9, loteFormatado: '201/2026', quantidadeTotal: 370 });
+      fixture.componentRef.setInput('cortes', [malha, corteDeTeste({ id: 2 })]);
+      TestBed.inject(DivergenciaService).atualizar();
+      servidor
+        .expectOne(({ url }) => url.endsWith('/quantidades-diferentes'))
+        .flush([malha, ribana]);
+      fixture.detectChanges();
+    });
+
+    it('sinaliza só o card do lote e abre todos os cortes dele', () => {
+      expect(fixture.nativeElement.querySelectorAll('.alerta').length).toBe(1);
+
+      clicar('.alerta');
+      expect(fixture.nativeElement.querySelectorAll('dialog li').length).toBe(2);
+    });
+
+    it('filtra a lista e volta a mostrar tudo', () => {
+      clicar('.aviso button');
+      expect(cards().length).toBe(1);
+
+      clicar('.aviso button');
+      expect(cards().length).toBe(2);
+    });
   });
 });

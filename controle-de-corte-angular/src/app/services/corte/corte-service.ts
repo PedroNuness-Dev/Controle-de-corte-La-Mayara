@@ -4,6 +4,7 @@ import { CorteResponse } from '../../interfaces/corte/CorteResponse';
 import { Observable } from 'rxjs';
 import { CorteUpdateRequest } from '../../interfaces/corte/CorteUpdate';
 import { CorteRequest } from '../../interfaces/corte/CorteRequest';
+import { semAvisoDeErro } from '../../interceptors/erro-interceptor';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +32,10 @@ export class CorteService {
 
   buscarCortePorNomeOuLote(tipoBuscado : string, mes : number ,ano : number) : Observable<CorteResponse[]>{
     return this.http.get<CorteResponse[]>(`${this.url}/buscar`, { params: { tipo: tipoBuscado, mes, ano } })
+  }
+
+  buscarComQuantidadesDiferentes() : Observable<CorteResponse[]>{
+    return this.http.get<CorteResponse[]>(`${this.url}/buscar/quantidades-diferentes`, { context: semAvisoDeErro() })
   }
 
   adicionarCorte(corte : CorteRequest) : Observable<CorteResponse>{

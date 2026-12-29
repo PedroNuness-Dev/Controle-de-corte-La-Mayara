@@ -1,17 +1,44 @@
-@for (corte of cortes(); track corte.id) {
+@if (lotesDivergentes(); as quantidade) {
+  <div class="aviso">
+    <span class="material-icons-outlined" aria-hidden="true">warning</span>
+    <p role="status">
+      {{ quantidade === 1 ? '1 lote' : quantidade + ' lotes' }} com quantidades diferentes nesta
+      lista
+    </p>
+    <button
+      type="button"
+      [attr.aria-pressed]="soDivergentes()"
+      (click)="soDivergentes.set(!soDivergentes())"
+    >
+      {{ soDivergentes() ? 'Mostrar todos os cortes' : 'Mostrar só eles' }}
+    </button>
+  </div>
+}
+
+@for (corte of exibidos(); track corte.id) {
   <app-corte-card-component
     [corte]="corte"
     [cortadores]="cortadores()"
     [enfestadores]="enfestadores()"
     [recente]="corte.id === idRecente()"
     [outroMes]="rotuloOutroMes(corte)"
+    [divergente]="divergencias.atinge(corte)"
     [editando]="corte.id === idEmEdicao()"
     [salvando]="salvando()"
+    (verDivergencia)="loteAberto.set(corte.loteFormatado)"
     (editar)="idEmEdicao.set(corte.id)"
     (salvar)="salvar(corte, $event)"
     (cancelarEdicao)="encerrarEdicao()"
     (cancelarCorte)="cancelar(corte)"
     (ativarCorte)="ativar(corte)"
     (excluirCorte)="excluir(corte)"
+  />
+}
+
+@if (cortesDoLoteAberto(); as cortesDoLote) {
+  <app-divergencia-component
+    [lote]="loteAberto()"
+    [cortes]="cortesDoLote"
+    (fechar)="loteAberto.set('')"
   />
 }

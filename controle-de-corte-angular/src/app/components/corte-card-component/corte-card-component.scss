@@ -79,8 +79,47 @@ article {
 }
 
 .lote {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
   font-size: 1.0625rem;
   font-weight: 700;
+}
+
+.alerta {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--destaque);
+  color: var(--tinta);
+  cursor: pointer;
+
+  /* Área de toque maior que o desenho. */
+  &::after {
+    position: absolute;
+    inset: -8px;
+    content: '';
+  }
+
+  &:hover {
+    background: #fff;
+  }
+
+  &:focus-visible {
+    outline-color: #fff;
+  }
+
+  .material-icons-outlined {
+    font-size: 20px;
+  }
 }
 
 .registro {

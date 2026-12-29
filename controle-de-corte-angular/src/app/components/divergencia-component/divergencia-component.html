@@ -1,0 +1,35 @@
+<dialog
+  #dialogo
+  aria-labelledby="titulo-divergencia"
+  (close)="fechar.emit()"
+  (click)="fecharAoClicarFora($event)"
+>
+  <div class="corpo">
+    <h2 id="titulo-divergencia" tabindex="-1" autofocus>
+      Lote {{ lote() }} com quantidades diferentes
+    </h2>
+    <p>
+      Todos os cortes do lote deveriam ter a mesma quantidade. No relatório, vale a menor:
+      <strong>{{ menor() }} peças</strong>.
+    </p>
+
+    <ul>
+      @for (corte of cortes(); track corte.id) {
+        <li>
+          <strong class="nome">{{ corte.nomeModelo }}</strong>
+          <span class="situacao">
+            <span class="ponto" [class]="corte.corteStatus.toLowerCase()"></span>
+            {{ rotulos[corte.corteStatus] }}, registrado em {{ corte.dataDeRegistro }}
+          </span>
+          <span class="quantidade" [class.menor]="corte.quantidadeTotal === menor()">
+            {{ corte.quantidadeTotal }}
+          </span>
+        </li>
+      }
+    </ul>
+
+    <p>Se for engano, corrija a quantidade em <strong>Editar</strong>, no card do corte.</p>
+
+    <button type="button" class="botao botao-secundario" (click)="fechar.emit()">Fechar</button>
+  </div>
+</dialog>

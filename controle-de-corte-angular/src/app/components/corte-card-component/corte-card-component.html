@@ -1,7 +1,20 @@
 <article [class]="corte().corteStatus.toLowerCase()">
   <div class="canhoto">
     <strong class="status">{{ rotuloStatus() }}</strong>
-    <span class="lote">Lote {{ corte().loteFormatado }}</span>
+    <span class="lote">
+      Lote {{ corte().loteFormatado }}
+      @if (divergente()) {
+        <button
+          type="button"
+          class="alerta"
+          title="Lote com quantidades diferentes"
+          [attr.aria-label]="'Ver quantidades diferentes do lote ' + corte().loteFormatado"
+          (click)="verDivergencia.emit()"
+        >
+          <span class="material-icons-outlined" aria-hidden="true">warning</span>
+        </button>
+      }
+    </span>
     <span class="registro">Registro {{ corte().dataDeRegistro }}</span>
   </div>
 

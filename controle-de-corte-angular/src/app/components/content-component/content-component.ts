@@ -6,6 +6,7 @@ import { CorteResponse } from '../../interfaces/corte/CorteResponse';
 import { QuantidadeDeCortes } from '../../interfaces/corte/QuantidadeDeCortesResponse';
 import { AvisoService } from '../../services/aviso/aviso-service';
 import { CorteService } from '../../services/corte/corte-service';
+import { DivergenciaService } from '../../services/divergencia/divergencia-service';
 import { LoteService } from '../../services/lote/lote-service';
 import { RelatorioService } from '../../services/relatorio/relatorio-service';
 import { ehDeOutroMes } from '../../utils/corte';
@@ -45,6 +46,7 @@ const STATUS_POR_ABA: Record<string, string | undefined> = {
 })
 export class ContentComponent {
   private readonly corteService = inject(CorteService);
+  private readonly divergenciaService = inject(DivergenciaService);
   private readonly loteService = inject(LoteService);
   private readonly relatorioService = inject(RelatorioService);
   private readonly avisoService = inject(AvisoService);
@@ -110,6 +112,7 @@ export class ContentComponent {
   protected recarregar(): void {
     this.falhou.set(false);
     this.carregando.set(true);
+    this.divergenciaService.atualizar();
 
     this.buscaEmAndamento?.unsubscribe();
     this.buscaEmAndamento = this.requisicaoDeCortes()
@@ -130,6 +133,7 @@ export class ContentComponent {
 
   protected aoAtualizar(corte: CorteResponse): void {
     this.substituir(corte);
+    this.divergenciaService.atualizar();
     this.buscarQuantidades();
   }
 

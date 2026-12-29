@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { CorteResponse } from '../../interfaces/corte/CorteResponse';
@@ -7,13 +7,15 @@ import { AvisoService } from '../../services/aviso/aviso-service';
 import { ConfirmacaoService } from '../../services/confirmacao/confirmacao-service';
 import { CortadorService } from '../../services/cortador/cortador-service';
 import { CorteService } from '../../services/corte/corte-service';
+import { DivergenciaService } from '../../services/divergencia/divergencia-service';
 import { EnfestadorService } from '../../services/enfestador/enfestador-service';
 import { ehDeOutroMes, paraAtualizacao, rotuloOutroMes } from '../../utils/corte';
 import { CorteCardComponent } from '../corte-card-component/corte-card-component';
+import { DivergenciaComponent } from '../divergencia-component/divergencia-component';
 
 @Component({
   selector: 'app-lista-cortes-component',
-  imports: [CorteCardComponent],
+  imports: [CorteCardComponent, DivergenciaComponent],
   templateUrl: './lista-cortes-component.html',
   styleUrl: './lista-cortes-component.scss',
   host: {
@@ -44,6 +46,27 @@ export class ListaCortesComponent {
       .buscarEnfestadores()
       .pipe(catchError(() => of([]))),
     { initialValue: [] },
+  );
+
+  protected readonly divergencias = inject(DivergenciaService);
+  protected readonly soDivergentes = signal(false);
+  protected readonly loteAberto = signal('');
+
+  protected readonly lotesDivergentes = computed(() => {
+    const divergentes = this.cortes().filter((corte) => this.divergencias.atinge(corte));
+    return new Set(divergentes.map(({ loteFormatado }) => loteFormatado)).size;
+  });
+
+  protected readonly exibidos = computed(() => {
+    if (!this.soDivergentes() || !this.lotesDivergentes()) return this.cortes();
+
+    return this.cortes().filter(
+      (corte) => this.divergencias.atinge(corte) || corte.id === this.idRecente(),
+    );
+  });
+
+  protected readonly cortesDoLoteAberto = computed(() =>
+    this.divergencias.porLote().get(this.loteAberto()),
   );
 
   protected readonly idEmEdicao = signal<number | null>(null);
