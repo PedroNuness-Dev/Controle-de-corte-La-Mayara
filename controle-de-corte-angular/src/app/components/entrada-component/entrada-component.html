@@ -1,0 +1,25 @@
+@if (entrada(); as cena) {
+  <div
+    class="cena"
+    role="status"
+    [style.--origem]="origem()"
+    [style.width.px]="largura()"
+    animate.leave="saindo"
+  >
+    <span class="onda"></span>
+    <span class="onda"></span>
+    <span class="onda"></span>
+
+    <div class="cima">
+      <img #boneca src="boneca-sucesso.png" alt="" width="267" height="367" />
+    </div>
+
+    <div class="baixo">
+      <strong>{{ saudacao() }}</strong>
+      <p>{{ cena.chamada }}</p>
+    </div>
+
+    <div class="linha" aria-hidden="true"></div>
+    <span class="tesoura material-icons-outlined" aria-hidden="true">content_cut</span>
+  </div>
+}

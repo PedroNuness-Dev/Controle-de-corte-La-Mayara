@@ -5,12 +5,20 @@
         <img class="logo" src="logo-la-mayara.png" alt="La Mayara Baby" width="743" height="346" />
         <h1>Cada corte no lugar certo, do início ao fim.</h1>
         <p>Acompanhe a produção do lote pendente à peça cortada, sem planilhas soltas.</p>
-        <a routerLink="/cortes" class="botao entrar">
+        <a href="/cortes" class="botao entrar" (click)="abrir($event, atalhos[0], boneca)">
           Ir para o painel
           <span class="material-icons-outlined" aria-hidden="true">arrow_forward</span>
         </a>
       </div>
-      <img class="boneca" src="boneca-sucesso.png" alt="" width="267" height="367" />
+      <img
+        #boneca
+        class="boneca"
+        [class.saiu]="entrada()"
+        src="boneca-sucesso.png"
+        alt=""
+        width="267"
+        height="367"
+      />
     </div>
 
     <div class="linha-de-corte" aria-hidden="true">
@@ -20,7 +28,7 @@
 
   <nav aria-label="Atalhos">
     @for (atalho of atalhos; track atalho.rota) {
-      <a [routerLink]="atalho.rota">
+      <a [href]="atalho.rota" (click)="abrir($event, atalho, boneca)">
         <span class="material-icons-outlined" aria-hidden="true">{{ atalho.icone }}</span>
         <strong>{{ atalho.titulo }}</strong>
         {{ atalho.texto }}

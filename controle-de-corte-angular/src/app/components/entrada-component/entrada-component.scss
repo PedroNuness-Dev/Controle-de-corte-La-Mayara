@@ -1,0 +1,176 @@
+.cena {
+  --altura-do-corte: 60%;
+  --corte: 1050ms cubic-bezier(0.45, 0.05, 0.55, 0.95) 600ms both;
+
+  position: fixed;
+  z-index: 1000;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: #fff;
+}
+
+.onda {
+  position: absolute;
+  inset: 0;
+  background: var(--destaque);
+  animation: cobrir 520ms cubic-bezier(0.6, 0, 0.3, 1) both;
+
+  &:nth-child(2) {
+    background: var(--marca-suave);
+    animation-delay: 60ms;
+  }
+
+  &:nth-child(3) {
+    background: var(--marca);
+    animation-delay: 120ms;
+  }
+}
+
+.cima,
+.baixo {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cima {
+  z-index: 1;
+  top: 0;
+  bottom: calc(100% - var(--altura-do-corte));
+  justify-content: flex-end;
+
+  img {
+    width: auto;
+    height: min(367px, 48dvh);
+    margin-bottom: 14px;
+    transform-origin: 0 0;
+  }
+}
+
+.baixo {
+  top: var(--altura-do-corte);
+  bottom: 0;
+  padding: 28px 20px 0;
+  text-align: center;
+
+  strong {
+    font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    animation: subir 450ms cubic-bezier(0.2, 0.8, 0.3, 1) 420ms both;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    animation: subir 450ms cubic-bezier(0.2, 0.8, 0.3, 1) 500ms both;
+  }
+}
+
+/* O tracejado some atrás da tesoura, como tecido já cortado. */
+.linha {
+  position: absolute;
+  z-index: 2;
+  top: var(--altura-do-corte);
+  right: 0;
+  left: 0;
+  border-top: 4px dashed #fff;
+  translate: 0 -50%;
+  animation:
+    aparecer 200ms 420ms both,
+    cortar-linha var(--corte);
+}
+
+.tesoura {
+  position: absolute;
+  z-index: 2;
+  top: var(--altura-do-corte);
+  left: 0;
+  margin: -22px 0 0 -44px;
+  font-size: 44px;
+  animation: atravessar var(--corte);
+}
+
+.saindo {
+  pointer-events: none;
+  animation: abrir 620ms;
+
+  .onda,
+  .linha,
+  .tesoura {
+    display: none;
+  }
+
+  .cima,
+  .baixo {
+    background: var(--marca);
+    animation: abrir-cima 600ms cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+
+  .baixo {
+    animation-name: abrir-baixo;
+  }
+}
+
+@keyframes cobrir {
+  from {
+    clip-path: circle(0 at var(--origem));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--origem));
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cortar-linha {
+  from {
+    clip-path: inset(-4px 0 -4px 0);
+  }
+
+  to {
+    clip-path: inset(-4px 0 -4px 100%);
+  }
+}
+
+@keyframes atravessar {
+  to {
+    left: calc(100% + 44px);
+  }
+}
+
+/* Segura o elemento na tela até as duas metades terminarem de abrir. */
+@keyframes abrir {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes abrir-cima {
+  to {
+    translate: 0 -101%;
+  }
+}
+
+@keyframes abrir-baixo {
+  to {
+    translate: 0 101%;
+  }
+}
