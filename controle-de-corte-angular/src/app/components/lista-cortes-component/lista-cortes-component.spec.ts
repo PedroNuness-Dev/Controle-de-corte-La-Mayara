@@ -82,11 +82,21 @@ describe('ListaCortesComponent', () => {
       expect(fixture.nativeElement.querySelectorAll('dialog li').length).toBe(2);
     });
 
-    it('filtra a lista e volta a mostrar tudo', () => {
-      clicar('.aviso button');
-      expect(cards().length).toBe(1);
+    it('agrupa por lote na conferência e volta para todos', () => {
+      clicar('.visoes button:last-child');
+      expect(cards().length).toBe(0);
+      expect(fixture.nativeElement.querySelectorAll('section').length).toBe(1);
+      expect(fixture.nativeElement.querySelectorAll('section li').length).toBe(2);
 
-      clicar('.aviso button');
+      clicar('.visoes button:first-child');
+      expect(cards().length).toBe(2);
+    });
+
+    it('volta para todos os cortes ao trocar de filtro', () => {
+      clicar('.visoes button:last-child');
+      fixture.componentRef.setInput('filtro', 'Cortados');
+      fixture.detectChanges();
+
       expect(cards().length).toBe(2);
     });
   });

@@ -1,9 +1,9 @@
 @use 'responsivo' as *;
 
-dl {
+nav {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin: 0;
+  overflow: hidden;
   border: 1px solid var(--linha);
   border-radius: var(--raio-grande);
   background: var(--superficie);
@@ -13,29 +13,55 @@ dl {
   }
 }
 
-div {
+a {
+  --cor: var(--tinta);
+
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  align-items: center;
   padding: 10px 4px;
-  text-align: center;
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
 
   @include a-partir-de-tablet {
-    flex-direction: row-reverse;
-    align-items: center;
+    flex-direction: row;
     justify-content: center;
     gap: 10px;
     padding: 14px 12px;
+    font-size: 0.9375rem;
 
-    & + div {
+    & + a {
       border-left: 1px solid var(--linha);
     }
   }
+
+  &:hover {
+    background: var(--marca-suave);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &.ativo {
+    box-shadow: inset 0 -4px var(--cor);
+    color: var(--tinta);
+  }
+}
+
+strong {
+  color: var(--cor);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .total {
-  flex-direction: row-reverse;
+  flex-direction: row;
   grid-column: 1 / -1;
-  align-items: center;
   justify-content: center;
   gap: 10px;
   border-bottom: 1px solid var(--linha);
@@ -46,37 +72,18 @@ div {
   }
 }
 
-dt {
-  color: var(--tinta-suave);
-  font-size: 0.75rem;
-  font-weight: 700;
-
-  @include a-partir-de-tablet {
-    font-size: 0.9375rem;
-    text-align: left;
-  }
+.pendente {
+  --cor: var(--status-pendente);
 }
 
-dd {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+.enfestado {
+  --cor: var(--status-enfestado);
 }
 
-.pendente dd {
-  color: var(--status-pendente);
+.cortado {
+  --cor: var(--status-cortado);
 }
 
-.enfestado dd {
-  color: var(--status-enfestado);
-}
-
-.cortado dd {
-  color: var(--status-cortado);
-}
-
-.cancelado dd {
-  color: var(--status-cancelado);
+.cancelado {
+  --cor: var(--status-cancelado);
 }

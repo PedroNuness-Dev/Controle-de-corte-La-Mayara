@@ -39,6 +39,7 @@
 
   <app-lista-cortes-component
     [sinalizarOutroMes]="true"
+    [filtro]="aba()"
     [cortes]="cortesExibidos()"
     [idRecente]="idRecente()"
     (atualizado)="aoAtualizar($event)"

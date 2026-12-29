@@ -1,38 +1,59 @@
-@if (lotesDivergentes(); as quantidade) {
-  <div class="aviso">
-    <span class="material-icons-outlined" aria-hidden="true">warning</span>
-    <p role="status">
-      {{ quantidade === 1 ? '1 lote' : quantidade + ' lotes' }} com quantidades diferentes nesta
-      lista
-    </p>
-    <button
-      type="button"
-      [attr.aria-pressed]="soDivergentes()"
-      (click)="soDivergentes.set(!soDivergentes())"
-    >
-      {{ soDivergentes() ? 'Mostrar todos os cortes' : 'Mostrar só eles' }}
+@if (lotesParaConferir().length) {
+  <div class="visoes" role="group" aria-label="Como ver os cortes">
+    <button type="button" [attr.aria-pressed]="!conferindo()" (click)="escolherVisao(false)">
+      Todos os cortes <span class="total">{{ cortes().length }}</span>
+    </button>
+    <button type="button" [attr.aria-pressed]="conferindo()" (click)="escolherVisao(true)">
+      <span class="material-icons-outlined" aria-hidden="true">warning</span>
+      Lotes para conferir <span class="total">{{ lotesParaConferir().length }}</span>
     </button>
   </div>
 }
 
-@for (corte of exibidos(); track corte.id) {
-  <app-corte-card-component
-    [corte]="corte"
-    [cortadores]="cortadores()"
-    [enfestadores]="enfestadores()"
-    [recente]="corte.id === idRecente()"
-    [outroMes]="rotuloOutroMes(corte)"
-    [divergente]="divergencias.atinge(corte)"
-    [editando]="corte.id === idEmEdicao()"
-    [salvando]="salvando()"
-    (verDivergencia)="loteAberto.set(corte.loteFormatado)"
-    (editar)="idEmEdicao.set(corte.id)"
-    (salvar)="salvar(corte, $event)"
-    (cancelarEdicao)="encerrarEdicao()"
-    (cancelarCorte)="cancelar(corte)"
-    (ativarCorte)="ativar(corte)"
-    (excluirCorte)="excluir(corte)"
-  />
+@if (conferindo()) {
+  <p class="explicacao">
+    Os cortes do mesmo lote deveriam ter a mesma quantidade. Quando você corrige, o lote sai daqui.
+  </p>
+
+  @for (item of lotesParaConferir(); track item.lote) {
+    <section [attr.aria-label]="'Lote ' + item.lote">
+      <header>
+        <h3>Lote {{ item.lote }}</h3>
+        <span>No relatório, vale {{ item.menor }} peças</span>
+      </header>
+      <app-cortes-do-lote-component
+        [cortes]="item.cortes"
+        [editavel]="true"
+        [cortadores]="cortadores()"
+        [enfestadores]="enfestadores()"
+        [idEmEdicao]="idEmEdicao()"
+        [salvando]="salvando()"
+        (editar)="idEmEdicao.set($event)"
+        (salvar)="salvar($event.corte, $event.dados)"
+        (cancelarEdicao)="encerrarEdicao()"
+      />
+    </section>
+  }
+} @else {
+  @for (corte of cortes(); track corte.id) {
+    <app-corte-card-component
+      [corte]="corte"
+      [cortadores]="cortadores()"
+      [enfestadores]="enfestadores()"
+      [recente]="corte.id === idRecente()"
+      [outroMes]="rotuloOutroMes(corte)"
+      [divergente]="divergencias.atinge(corte)"
+      [editando]="corte.id === idEmEdicao()"
+      [salvando]="salvando()"
+      (verDivergencia)="loteAberto.set(corte.loteFormatado)"
+      (editar)="idEmEdicao.set(corte.id)"
+      (salvar)="salvar(corte, $event)"
+      (cancelarEdicao)="encerrarEdicao()"
+      (cancelarCorte)="cancelar(corte)"
+      (ativarCorte)="ativar(corte)"
+      (excluirCorte)="excluir(corte)"
+    />
+  }
 }
 
 @if (cortesDoLoteAberto(); as cortesDoLote) {

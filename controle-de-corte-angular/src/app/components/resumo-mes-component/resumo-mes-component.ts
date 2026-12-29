@@ -1,9 +1,10 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { QuantidadeDeCortes } from '../../interfaces/corte/QuantidadeDeCortesResponse';
 
 @Component({
   selector: 'app-resumo-mes-component',
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './resumo-mes-component.html',
   styleUrl: './resumo-mes-component.scss',
 })

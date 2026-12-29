@@ -28,7 +28,7 @@ p {
   gap: 12px;
 
   @include a-partir-de-tablet {
-    grid-template-columns: 1fr minmax(220px, 320px);
+    grid-template-columns: minmax(max-content, 1fr) minmax(180px, 320px);
     align-items: center;
     gap: 24px;
   }

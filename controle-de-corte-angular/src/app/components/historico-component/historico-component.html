@@ -51,6 +51,7 @@
 
   <app-lista-cortes-component
     [cortes]="cortesExibidos()"
+    [filtro]="mesBuscado()"
     (atualizado)="recarregar()"
     (cancelado)="recarregar()"
     (excluido)="recarregar()"

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { CorteResponse } from '../../interfaces/corte/CorteResponse';
@@ -9,13 +9,14 @@ import { CortadorService } from '../../services/cortador/cortador-service';
 import { CorteService } from '../../services/corte/corte-service';
 import { DivergenciaService } from '../../services/divergencia/divergencia-service';
 import { EnfestadorService } from '../../services/enfestador/enfestador-service';
-import { ehDeOutroMes, paraAtualizacao, rotuloOutroMes } from '../../utils/corte';
+import { ehDeOutroMes, menorQuantidade, paraAtualizacao, rotuloOutroMes } from '../../utils/corte';
 import { CorteCardComponent } from '../corte-card-component/corte-card-component';
+import { CortesDoLoteComponent } from '../cortes-do-lote-component/cortes-do-lote-component';
 import { DivergenciaComponent } from '../divergencia-component/divergencia-component';
 
 @Component({
   selector: 'app-lista-cortes-component',
-  imports: [CorteCardComponent, DivergenciaComponent],
+  imports: [CorteCardComponent, CortesDoLoteComponent, DivergenciaComponent],
   templateUrl: './lista-cortes-component.html',
   styleUrl: './lista-cortes-component.scss',
   host: {
@@ -28,6 +29,8 @@ export class ListaCortesComponent {
   private readonly avisoService = inject(AvisoService);
 
   readonly cortes = input.required<CorteResponse[]>();
+  /** O que está filtrando a lista: a aba, em Cortes, ou o mês, no Histórico. */
+  readonly filtro = input('');
   readonly idRecente = input<number | null>(null);
   readonly sinalizarOutroMes = input(false);
 
@@ -49,21 +52,26 @@ export class ListaCortesComponent {
   );
 
   protected readonly divergencias = inject(DivergenciaService);
-  protected readonly soDivergentes = signal(false);
   protected readonly loteAberto = signal('');
 
-  protected readonly lotesDivergentes = computed(() => {
+  protected readonly lotesParaConferir = computed(() => {
     const divergentes = this.cortes().filter((corte) => this.divergencias.atinge(corte));
-    return new Set(divergentes.map(({ loteFormatado }) => loteFormatado)).size;
+    const lotes = new Set(divergentes.map(({ loteFormatado }) => loteFormatado));
+
+    return [...lotes].map((lote) => {
+      const cortes = this.divergencias.porLote().get(lote) ?? [];
+      return { lote, cortes, menor: menorQuantidade(cortes) };
+    });
   });
 
-  protected readonly exibidos = computed(() => {
-    if (!this.soDivergentes() || !this.lotesDivergentes()) return this.cortes();
-
-    return this.cortes().filter(
-      (corte) => this.divergencias.atinge(corte) || corte.id === this.idRecente(),
-    );
+  /** Volta para todos os cortes ao trocar de filtro ou cadastrar um corte. */
+  private readonly querConferir = linkedSignal({
+    source: () => [this.filtro(), this.idRecente()],
+    computation: () => false,
   });
+  protected readonly conferindo = computed(
+    () => this.querConferir() && this.lotesParaConferir().length > 0,
+  );
 
   protected readonly cortesDoLoteAberto = computed(() =>
     this.divergencias.porLote().get(this.loteAberto()),
@@ -74,6 +82,11 @@ export class ListaCortesComponent {
 
   protected rotuloOutroMes(corte: CorteResponse): string {
     return this.sinalizarOutroMes() && ehDeOutroMes(corte) ? rotuloOutroMes(corte) : '';
+  }
+
+  protected escolherVisao(conferir: boolean): void {
+    this.encerrarEdicao();
+    this.querConferir.set(conferir);
   }
 
   protected encerrarEdicao(): void {

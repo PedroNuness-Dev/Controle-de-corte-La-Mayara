@@ -19,7 +19,7 @@ import { ListaCortesComponent } from '../lista-cortes-component/lista-cortes-com
 import { NovoCorteComponent } from '../novo-corte-component/novo-corte-component';
 import { ResumoMesComponent } from '../resumo-mes-component/resumo-mes-component';
 
-const ABAS = ['Geral', 'Pendentes', 'Enfestados', 'Cortados'].map((rotulo) => ({
+const ABAS = ['Geral', 'Pendentes', 'Enfestados', 'Cortados', 'Cancelados'].map((rotulo) => ({
   rota: `/cortes/${rotulo}`,
   rotulo,
 }));
@@ -28,6 +28,7 @@ const STATUS_POR_ABA: Record<string, string | undefined> = {
   Pendentes: 'pendente',
   Enfestados: 'enfestado',
   Cortados: 'cortado',
+  Cancelados: 'cancelado',
 };
 
 @Component({
@@ -63,7 +64,7 @@ export class ContentComponent {
     year: 'numeric',
   });
 
-  private readonly aba = signal<string>('Geral');
+  protected readonly aba = signal<string>('Geral');
   private readonly termoAplicado = signal('');
   private readonly cortes = signal<CorteResponse[]>([]);
   private readonly corteRecente = signal<CorteResponse | null>(null);
@@ -132,6 +133,10 @@ export class ContentComponent {
   }
 
   protected aoAtualizar(corte: CorteResponse): void {
+    if (this.aba() === 'Cancelados') {
+      this.atualizarTela();
+      return;
+    }
     this.substituir(corte);
     this.divergenciaService.atualizar();
     this.buscarQuantidades();

@@ -8,10 +8,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { CorteResponse } from '../../interfaces/corte/CorteResponse';
-import { ROTULO_STATUS } from '../../utils/corte';
+import { menorQuantidade } from '../../utils/corte';
+import { CortesDoLoteComponent } from '../cortes-do-lote-component/cortes-do-lote-component';
 
 @Component({
   selector: 'app-divergencia-component',
+  imports: [CortesDoLoteComponent],
   templateUrl: './divergencia-component.html',
   styleUrl: './divergencia-component.scss',
 })
@@ -22,10 +24,7 @@ export class DivergenciaComponent {
 
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
-  protected readonly rotulos = ROTULO_STATUS;
-  protected readonly menor = computed(() =>
-    Math.min(...this.cortes().map(({ quantidadeTotal }) => quantidadeTotal)),
-  );
+  protected readonly menor = computed(() => menorQuantidade(this.cortes()));
 
   constructor() {
     afterRenderEffect(() => {

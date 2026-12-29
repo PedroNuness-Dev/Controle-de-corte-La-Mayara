@@ -22,6 +22,10 @@ export function paraAtualizacao(corte: CorteResponse): CorteUpdateRequest {
   };
 }
 
+export function menorQuantidade(cortes: CorteResponse[]): number {
+  return Math.min(...cortes.map(({ quantidadeTotal }) => quantidadeTotal));
+}
+
 export function ehDeOutroMes(corte: CorteResponse, hoje = new Date()): boolean {
   return mesesEntre(mesDoRegistro(corte.dataDeRegistro), mesDe(hoje)) !== 0;
 }

@@ -1,12 +1,12 @@
-<dl>
-  <div class="total">
-    <dt>Registrados em {{ mes() }}</dt>
-    <dd>{{ quantidades()?.quantidadeTotal ?? '–' }}</dd>
-  </div>
+<nav aria-label="Filtrar pelos números do mês">
+  <a routerLink="/cortes/Geral" routerLinkActive="ativo" class="total">
+    <strong>{{ quantidades()?.quantidadeTotal ?? '–' }}</strong>
+    Registrados em {{ mes() }}
+  </a>
   @for (item of porStatus(); track item.classe) {
-    <div [class]="item.classe">
-      <dt>{{ item.rotulo }}</dt>
-      <dd>{{ item.valor ?? '–' }}</dd>
-    </div>
+    <a [routerLink]="'/cortes/' + item.rotulo" routerLinkActive="ativo" [class]="item.classe">
+      <strong>{{ item.valor ?? '–' }}</strong>
+      {{ item.rotulo }}
+    </a>
   }
-</dl>
+</nav>

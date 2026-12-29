@@ -47,7 +47,7 @@ export class HistoricoComponent {
     this.mesSelecionado() > this.mesMaximo ? 'Escolha até o mês atual' : '',
   );
 
-  private readonly mesBuscado = signal('');
+  protected readonly mesBuscado = signal('');
   private readonly cortes = signal<CorteResponse[]>([]);
   private buscaEmAndamento?: Subscription;
 

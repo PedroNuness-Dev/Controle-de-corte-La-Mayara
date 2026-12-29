@@ -1,0 +1,42 @@
+<ul>
+  @for (corte of cortes(); track corte.id) {
+    <li>
+      @if (corte.id === idEmEdicao()) {
+        <app-corte-edicao-component
+          class="edicao"
+          [corte]="corte"
+          [cortadores]="cortadores()"
+          [enfestadores]="enfestadores()"
+          [salvando]="salvando()"
+          (salvar)="salvar.emit({ corte, dados: $event })"
+          (cancelar)="cancelarEdicao.emit()"
+        />
+      } @else {
+        <div>
+          <strong class="nome">{{ corte.nomeModelo }}</strong>
+          <span class="situacao">
+            <span class="ponto" [class]="corte.corteStatus.toLowerCase()"></span>
+            {{ rotulos[corte.corteStatus] }}, registrado em {{ corte.dataDeRegistro }}
+          </span>
+          @if (corte.observacao) {
+            <span class="situacao">Observação: {{ corte.observacao }}</span>
+          }
+        </div>
+        <span class="quantidade" [class.menor]="corte.quantidadeTotal === menor()">
+          {{ corte.quantidadeTotal }}
+        </span>
+        @if (editavel()) {
+          <button
+            type="button"
+            class="botao botao-secundario"
+            [attr.aria-label]="'Editar ' + corte.nomeModelo"
+            (click)="editar.emit(corte.id)"
+          >
+            <span class="material-icons-outlined" aria-hidden="true">edit</span>
+            <span class="rotulo">Editar</span>
+          </button>
+        }
+      }
+    </li>
+  }
+</ul>
