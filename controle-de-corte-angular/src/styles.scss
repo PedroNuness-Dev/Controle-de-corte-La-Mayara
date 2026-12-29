@@ -6,6 +6,16 @@ html {
   scroll-padding-top: calc(var(--altura-topo) + 28px);
 }
 
+/* Reserva o lugar da barra de rolagem: a página não anda para o lado ao trocar de tela. */
+html:has(app-main-layout-component) {
+  scrollbar-gutter: stable;
+
+  &:has(.cena:not(.saindo)) {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+}
+
 body {
   margin: 0;
   background: var(--fundo);
