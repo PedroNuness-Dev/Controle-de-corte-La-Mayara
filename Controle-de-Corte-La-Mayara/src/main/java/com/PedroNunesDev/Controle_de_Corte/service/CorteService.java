@@ -45,7 +45,7 @@ public class CorteService {
         log.info("Iniciando busca de corte com o id: [{}]", id);
 
         Corte corteBuscado = corteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+id+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+id+" não encontrado"));
 
         log.info("Busca realizada com sucesso! Corte de [{}] encontrado", corteBuscado.getNomeModelo());
 
@@ -189,16 +189,16 @@ public class CorteService {
         Cortador cortador = null;
 
         Corte corteParaAtualizar = corteRepository.findById(idCorte)
-                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" não encontrado"));
 
         if (corteUpdateDtoRequest.idEnfestador() != null){
             enfestador = enfestadorRepository.findById(corteUpdateDtoRequest.idEnfestador())
-                    .orElseThrow(() -> new ResourceNotFoundException("Enfestador com ID: "+corteUpdateDtoRequest.idEnfestador()+" encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Enfestador com ID: "+corteUpdateDtoRequest.idEnfestador()+" não encontrado"));
         }
 
         if (corteUpdateDtoRequest.idCortador() != null){
             cortador = cortadorRepository.findById(corteUpdateDtoRequest.idCortador())
-                    .orElseThrow(() -> new ResourceNotFoundException("Cortador com ID: "+corteUpdateDtoRequest.idCortador()+" encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Cortador com ID: "+corteUpdateDtoRequest.idCortador()+" não encontrado"));
         }
 
         corteParaAtualizar = atualizarDadosDoCorte(corteParaAtualizar, corteUpdateDtoRequest,enfestador,cortador);
@@ -239,10 +239,10 @@ public class CorteService {
         Assert.notNull(idEnfestador, "Id do enfestador é orbigatório para a atualização");
 
         Corte corteBuscado = corteRepository.findById(idCorte)
-                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" não encontrado"));
 
         Enfestador enfestadorBuscado = enfestadorRepository.findById(idEnfestador)
-                .orElseThrow(() -> new ResourceNotFoundException("Enfestador com ID: "+idEnfestador+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Enfestador com ID: "+idEnfestador+" não encontrado"));
 
         corteBuscado.setEnfestador(enfestadorBuscado);
         corteBuscado.setCorteStatus(CorteStatus.ENFESTADO);
@@ -260,10 +260,10 @@ public class CorteService {
         Assert.notNull(idCortador, "Id do cortador é obrigatório para a atualização");
 
         Corte corteBuscado = corteRepository.findById(idCorte)
-                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" não encontrado"));
 
         Cortador cortadorBuscado = cortadorRepository.findById(idCortador)
-                .orElseThrow(() -> new ResourceNotFoundException("Cortador com ID: "+idCortador+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cortador com ID: "+idCortador+" não encontrado"));
 
         corteBuscado.setCortador(cortadorBuscado);
         corteBuscado.setCorteStatus(CorteStatus.CORTADO);
@@ -278,7 +278,7 @@ public class CorteService {
     public void cancelarCorte(Long idCorte){
 
         Corte corteBuscado = corteRepository.findById(idCorte)
-                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Corte com ID: "+idCorte+" não encontrado"));
 
         corteBuscado.setCorteStatus(CorteStatus.CANCELADO);
     }
