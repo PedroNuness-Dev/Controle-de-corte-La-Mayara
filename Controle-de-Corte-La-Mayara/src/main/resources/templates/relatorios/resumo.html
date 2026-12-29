@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <title>Resumo da produção</title>
+    <style th:replace="~{relatorios/partes :: estilo}"></style>
+</head>
+<body>
+
+<table th:replace="~{relatorios/partes :: topo('Resumo da produção')}"></table>
+
+<div class="painel" th:with="faltam=${resumo.cortesFaltantes()}, prontos=${resumo.concluidos().size()}, abertos=${resumo.incompletos().size()}">
+    <div class="principal">
+        <div th:replace="~{relatorios/partes :: numero(${resumo.pecasProduzidas()})}"></div>
+        <div class="rotulo">peças produzidas</div>
+        <div class="selo" th:if="${resumo.comparacao() != null}" th:text="${resumo.comparacao()}">15% a mais que em setembro</div>
+    </div>
+    <div class="apoio">
+        <p>
+            <strong th:text="${#numbers.formatInteger(prontos, 1, 'POINT') + (prontos == 1 ? ' lote concluído' : ' lotes concluídos')}">9 lotes concluídos</strong>
+            com todas as partes cortadas
+        </p>
+        <p>
+            <strong th:text="${#numbers.formatInteger(abertos, 1, 'POINT') + (abertos == 1 ? ' lote incompleto' : ' lotes incompletos')}">20 lotes incompletos</strong>
+            <span th:text="${faltam == 0 ? 'nenhum corte por terminar' : (faltam == 1 ? 'falta 1 corte para terminar' : 'faltam ' + #numbers.formatInteger(faltam, 1, 'POINT') + ' cortes para terminar')}">faltam 37 cortes para terminar</span>
+        </p>
+    </div>
+    <img class="boneca" alt="" th:src="${boneca}" src=""/>
+</div>
+
+<div class="bloco">
+    <h2>Cortes registrados no período</h2>
+    <table class="lista situacoes" th:with="nomes=${ {'PENDENTE': 'Pendentes', 'ENFESTADO': 'Enfestados', 'CORTADO': 'Cortados', 'CANCELADO': 'Cancelados'} }">
+        <tr>
+            <th>Status</th>
+            <th class="direita">Cortes</th>
+            <th class="direita">Parte</th>
+            <th class="barra"></th>
+            <th class="direita">Peças</th>
+            <th class="direita">Parte</th>
+            <th class="barra"></th>
+        </tr>
+        <tr th:each="situacao : ${resumo.situacoes()}" th:with="cor=${situacao.status().name()}">
+            <td class="forte"><span class="ponto" th:classappend="${cor}"></span><span th:text="${nomes.get(cor)}">Pendentes</span></td>
+            <td class="direita" th:text="${#numbers.formatInteger(situacao.cortes(), 1, 'POINT')}">22</td>
+            <td class="direita" th:text="${situacao.parteDosCortes() + '%'}">33%</td>
+            <td class="barra"><div class="trilho"><div th:if="${situacao.parteDosCortes() > 0}" th:classappend="${cor}" th:style="'width:' + ${situacao.parteDosCortes()} + '%'"></div></div></td>
+            <td class="direita" th:text="${#numbers.formatInteger(situacao.pecas(), 1, 'POINT')}">13.950</td>
+            <td class="direita" th:text="${situacao.parteDasPecas() + '%'}">35%</td>
+            <td class="barra"><div class="trilho"><div th:if="${situacao.parteDasPecas() > 0}" th:classappend="${cor}" th:style="'width:' + ${situacao.parteDasPecas()} + '%'"></div></div></td>
+        </tr>
+        <tr class="total">
+            <td>Total</td>
+            <td class="direita" th:text="${#numbers.formatInteger(resumo.cortes(), 1, 'POINT')}">67</td>
+            <td></td>
+            <td></td>
+            <td class="direita" th:text="${#numbers.formatInteger(resumo.pecas(), 1, 'POINT')}">39.500</td>
+            <td></td>
+            <td></td>
+        </tr>
+    </table>
+</div>
+
+<table class="bloco">
+    <tr>
+        <td class="coluna"><div th:replace="~{:: equipe('Cortadores', ${resumo.cortadores()})}"></div></td>
+        <td class="vao"></td>
+        <td class="coluna"><div th:replace="~{:: equipe('Enfestadores', ${resumo.enfestadores()})}"></div></td>
+    </tr>
+</table>
+
+<p class="nota">
+    Peças produzidas: soma dos lotes com todos os cortes concluídos. Cada lote é um modelo e conta uma única vez,
+    na data do primeiro registro. Se os cortes do lote têm quantidades diferentes, vale a menor.
+    Cortes cancelados não entram nos lotes nem na equipe. Na equipe, a parte de cada pessoa é calculada
+    sobre as peças que passaram pela função dela.
+</p>
+
+<th:block th:if="${listarLotes}">
+    <div class="nova-pagina">
+        <h2>Produção concluída</h2>
+        <p class="vazio" th:if="${resumo.concluidos().isEmpty()}">Nenhum lote concluído no período.</p>
+        <table class="lista lotes" th:unless="${resumo.concluidos().isEmpty()}">
+            <thead>
+            <tr>
+                <th class="numero-lote">Lote</th>
+                <th>Corte cadastrado</th>
+                <th class="direita">Registro</th>
+                <th class="direita">Peças</th>
+                <th class="espaco">Enfestador</th>
+                <th>Cortador</th>
+                <th class="direita">Cortado em</th>
+                <th class="direita produzidas">Produzidas</th>
+            </tr>
+            </thead>
+            <tbody th:each="lote : ${resumo.concluidos()}">
+            <tr th:each="corte, i : ${lote.cortes()}" th:classappend="${i.last ? 'ultima' : ''}">
+                <td class="forte"><span th:if="${i.first}" th:text="${lote.numero()}">70/2026</span></td>
+                <td th:text="${corte.modelo()}">Vestido Floral</td>
+                <td class="direita"><span th:replace="~{:: registro(${corte})}"></span></td>
+                <td class="direita" th:text="${#numbers.formatInteger(corte.quantidade(), 1, 'POINT')}">600</td>
+                <td class="espaco" th:text="${corte.enfestador() ?: '-'}">Paulinho</td>
+                <td th:text="${corte.cortador() ?: '-'}">Ermeson</td>
+                <td class="direita" th:text="${corte.cortadoEm() == null ? '-' : #temporals.format(corte.cortadoEm(), 'dd/MM')}">02/10</td>
+                <td class="direita">
+                    <b th:if="${i.first}" th:text="${#numbers.formatInteger(lote.pecas(), 1, 'POINT')}">600</b>
+                    <span class="detalhe" th:if="${i.index == 1 and lote.quantidadesDiferentes()}">menor quantidade</span>
+                </td>
+            </tr>
+            </tbody>
+            <tbody>
+            <tr class="total">
+                <td colspan="7" th:text="${#numbers.formatInteger(resumo.concluidos().size(), 1, 'POINT') + (resumo.concluidos().size() == 1 ? ' lote concluído' : ' lotes concluídos')}">9 lotes concluídos</td>
+                <td class="direita" th:text="${#numbers.formatInteger(resumo.pecasProduzidas(), 1, 'POINT')}">5.530</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bloco">
+        <h2>Produção incompleta</h2>
+        <p class="vazio" th:if="${resumo.incompletos().isEmpty()}">Nenhum lote incompleto no período.</p>
+        <th:block th:unless="${resumo.incompletos().isEmpty()}">
+            <div class="suave">Lotes com pelo menos um corte por terminar, do mais antigo ao mais novo. Ainda não contam como peças produzidas.</div>
+            <table class="lista lotes">
+                <thead>
+                <tr>
+                    <th class="numero-lote">Lote</th>
+                    <th>Cortados</th>
+                    <th>Corte cadastrado</th>
+                    <th class="direita">Registro</th>
+                    <th class="direita">Peças</th>
+                    <th class="espaco">Situação</th>
+                    <th>Enfestador</th>
+                    <th>Cortador</th>
+                    <th class="direita">Aberto há</th>
+                </tr>
+                </thead>
+                <tbody th:each="lote : ${resumo.incompletos()}" th:with="dias=${lote.diasAberto(hoje)}">
+                <tr th:each="corte, i : ${lote.cortes()}" th:classappend="${i.last ? 'ultima' : ''}">
+                    <td class="forte"><span th:if="${i.first}" th:text="${lote.numero()}">79/2026</span></td>
+                    <td><span th:if="${i.first}" th:text="${lote.cortados() + ' de ' + lote.cortes().size()}">2 de 3</span></td>
+                    <td th:text="${corte.modelo()}">Jaqueta matelassê</td>
+                    <td class="direita"><span th:replace="~{:: registro(${corte})}"></span></td>
+                    <td class="direita" th:text="${#numbers.formatInteger(corte.quantidade(), 1, 'POINT')}">500</td>
+                    <td class="espaco"><span class="etiqueta" th:classappend="${corte.status().name()}" th:text="${#strings.capitalize(#strings.toLowerCase(corte.status().name()))}">Cortado</span></td>
+                    <td th:text="${corte.enfestador() ?: 'A definir'}">Ermeson</td>
+                    <td th:text="${corte.cortador() ?: 'A definir'}">Paulinho</td>
+                    <td class="direita aberto"><span th:if="${i.first}" th:text="${dias == 0 ? 'hoje' : (dias == 1 ? '1 dia' : dias + ' dias')}">7 dias</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+    </div>
+</th:block>
+
+<th:block th:remove="all">
+    <div th:fragment="equipe(titulo, pessoas)">
+        <h2 th:text="${titulo}">Cortadores</h2>
+        <p class="vazio" th:if="${pessoas.isEmpty()}">Ninguém participou neste período.</p>
+        <table class="lista" th:unless="${pessoas.isEmpty()}">
+            <tr>
+                <th>Nome</th>
+                <th class="direita">Cortes</th>
+                <th class="direita">Peças</th>
+                <th class="direita">Parte</th>
+                <th class="barra"></th>
+            </tr>
+            <tr th:each="pessoa : ${pessoas}">
+                <td class="forte" th:text="${pessoa.nome()}">Ermeson</td>
+                <td class="direita" th:text="${#numbers.formatInteger(pessoa.cortes(), 1, 'POINT')}">8</td>
+                <td class="direita" th:text="${#numbers.formatInteger(pessoa.pecas(), 1, 'POINT')}">4.680</td>
+                <td class="direita" th:text="${pessoa.parte() + '%'}">32%</td>
+                <td class="barra"><div class="trilho"><div class="cor-principal" th:if="${pessoa.parte() > 0}" th:style="'width:' + ${pessoa.parte()} + '%'"></div></div></td>
+            </tr>
+        </table>
+    </div>
+
+    <span th:fragment="registro(corte)">
+        <span th:text="${#temporals.format(corte.registro(), 'dd/MM')}">01/10</span>
+        <span class="aviso" th:unless="${periodo.contem(corte.registro())}">fora do período</span>
+    </span>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <title>Evolução dos registros</title>
+    <style th:replace="~{relatorios/partes :: estilo}"></style>
+</head>
+<body>
+
+<table th:replace="~{relatorios/partes :: topo('Evolução dos registros')}"></table>
+
+<div class="painel">
+    <div class="principal">
+        <div th:replace="~{relatorios/partes :: numero(${evolucao.cortes()})}"></div>
+        <div class="rotulo" th:text="${evolucao.cortes() == 1 ? 'corte registrado' : 'cortes registrados'}">cortes registrados</div>
+    </div>
+    <div class="apoio">
+        <p>
+            <strong th:text="${#numbers.formatInteger(evolucao.lotes(), 1, 'POINT') + (evolucao.lotes() == 1 ? ' lote novo' : ' lotes novos')}">29 lotes novos</strong>
+            cada lote é um modelo, contado uma vez
+        </p>
+        <p>
+            <strong th:text="${#numbers.formatInteger(evolucao.pecas(), 1, 'POINT') + (evolucao.pecas() == 1 ? ' peça' : ' peças')}">16.800 peças</strong>
+            somando os lotes novos
+        </p>
+    </div>
+    <img class="boneca" alt="" th:src="${boneca}" src=""/>
+</div>
+
+<p class="vazio bloco" th:if="${evolucao.cortes() == 0}">Nenhum corte registrado neste período.</p>
+
+<th:block th:if="${evolucao.cortes() > 0}">
+    <div class="bloco">
+        <h2>Registros ao longo do período</h2>
+        <p class="legenda">
+            <span class="ponto cor-secundaria"></span>Cortes registrados
+            <span class="ponto cor-principal segundo"></span>Lotes novos
+        </p>
+        <table th:replace="~{relatorios/partes :: grafico(${evolucao.pontos()}, ${evolucao.maiorQuantidade()})}"></table>
+    </div>
+
+    <table th:replace="~{relatorios/partes :: tabela(${evolucao.agrupamento().titulo()}, ${evolucao.colunas()})}"></table>
+</th:block>
+
+<p class="nota">
+    Usa a data de registro dos cortes. O lote é contado no dia do primeiro corte registrado; se os cortes dele têm
+    quantidades diferentes, vale a menor. São peças planejadas, cortadas ou não.
+    <span th:if="${evolucao.cancelados() > 0}"
+          th:text="${evolucao.cancelados() == 1 ? '1 corte cancelado não entra na conta.' : evolucao.cancelados() + ' cortes cancelados não entram na conta.'}"></span>
+</p>
+
+</body>
+</html>

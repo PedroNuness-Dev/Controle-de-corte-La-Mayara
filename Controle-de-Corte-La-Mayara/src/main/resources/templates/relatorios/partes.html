@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <style th:fragment="estilo" th:inline="text">
+        @page {
+            size: A4;
+            margin: 12mm 14mm 16mm 14mm;
+            @bottom-left {
+                content: "[[${#temporals.format(periodo.inicio(), 'dd/MM/yyyy')}]] a [[${#temporals.format(periodo.fim(), 'dd/MM/yyyy')}]]";
+                font-family: Nunito;
+                font-size: 9px;
+                font-weight: 500;
+                color: #6f5c67;
+            }
+            @bottom-right {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: Nunito;
+                font-size: 9px;
+                font-weight: 500;
+                color: #6f5c67;
+            }
+        }
+
+        body { font-family: Nunito, Helvetica, sans-serif; font-weight: 500; font-size: 11.5px; color: #33202b; margin: 0; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 0; text-align: left; vertical-align: middle; }
+        h1 { font-size: 27px; font-weight: 800; line-height: 1.1; margin: 0; }
+        h2 { font-size: 16px; font-weight: 800; margin: 0 0 6px 0; page-break-after: avoid; }
+
+        .suave { color: #6f5c67; }
+        .bloco { margin-top: 24px; }
+        .nova-pagina { page-break-before: always; }
+        .nota { margin-top: 20px; font-size: 10px; line-height: 1.45; color: #6f5c67; }
+
+        /* ---------- Cabeçalho e painel ---------- */
+        .topo { height: 74px; }
+        .topo td { vertical-align: top; }
+        .topo .marca { width: 150px; }
+        .topo img { width: 128px; }
+        .topo .periodo { font-size: 13px; margin-top: 3px; }
+
+        .painel { position: relative; height: 158px; margin-top: 20px; border-radius: 12px; background-color: #d40f76; color: #ffffff; }
+        .painel .principal { position: absolute; left: 26px; top: 18px; width: 235px; }
+        .painel .apoio { position: absolute; left: 268px; top: 24px; width: 232px; height: 110px; padding-left: 22px; border-left: 2px dashed #ffffff; }
+        .painel .boneca { position: absolute; right: 26px; top: -34px; height: 182px; }
+        .painel .numero { font-size: 62px; font-weight: 800; line-height: 1; }
+        .painel .longo { font-size: 46px; padding-top: 12px; }
+        .painel .muito-longo { font-size: 38px; padding-top: 18px; }
+        .painel .rotulo { font-size: 16px; font-weight: 700; margin-top: 7px; }
+        .painel .selo { display: inline-block; margin-top: 9px; padding: 2px 9px; border-radius: 5px; background-color: #ffd84a; color: #33202b; font-weight: 700; }
+        .painel p { font-size: 12px; line-height: 1.35; margin: 0 0 14px 0; }
+        .painel p strong { display: block; font-size: 17px; font-weight: 800; }
+
+        /* ---------- Listas ---------- */
+        .lista { -fs-table-paginate: paginate; }
+        .lista th { padding: 5px 6px; border-bottom: 1.5px solid #33202b; font-size: 10.5px; font-weight: 700; color: #6f5c67; }
+        .lista td { padding: 6px; border-bottom: 1px solid #eadde4; }
+        .lista tr { page-break-inside: avoid; }
+        .lista .total td { border-bottom: 0; font-weight: 800; }
+        .direita, .lista .direita { text-align: right; }
+        .forte { font-weight: 700; }
+        .coluna { width: 48%; vertical-align: top; }
+        .vao { width: 4%; }
+        .vazio { padding: 10px 6px; color: #6f5c67; }
+
+        .barra { width: 72px; }
+        .trilho { height: 9px; border-radius: 4px; background-color: #f3e9ee; }
+        .trilho div { height: 9px; border-radius: 4px; }
+
+        .cor-principal { background-color: #d40f76; }
+        .cor-secundaria { background-color: #f2a3c9; }
+        .PENDENTE { background-color: #6b676b; }
+        .ENFESTADO { background-color: #a3690b; }
+        .CORTADO { background-color: #2a7f12; }
+        .CANCELADO { background-color: #941111; }
+
+        .ponto { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 5px; }
+
+        .situacoes .forte { width: 104px; white-space: nowrap; }
+        .situacoes .barra { width: 150px; padding-left: 12px; padding-right: 24px; }
+
+        /* ---------- Lista de lotes ---------- */
+        .lotes td { padding: 3.5px 6px; border-bottom: 0; }
+        .lotes .ultima td { padding-bottom: 6px; border-bottom: 1px solid #d9c6cf; }
+        .lotes tbody { page-break-inside: avoid; }
+        .lotes .numero-lote { width: 62px; }
+        .lotes .espaco { padding-left: 16px; }
+        .lotes .produzidas { width: 92px; }
+        .lotes b { font-size: 13px; font-weight: 800; }
+        .lotes .aviso { display: block; font-size: 9px; font-weight: 700; color: #7a4d00; }
+        .lotes .detalhe { font-size: 9px; color: #6f5c67; }
+        .lotes .etiqueta { padding: 2px 7px; border-radius: 4px; color: #ffffff; font-size: 10px; font-weight: 700; }
+        .lotes .aberto { color: #d40f76; font-weight: 800; }
+
+        /* ---------- Gráfico de barras ---------- */
+        .grafico { table-layout: fixed; }
+        .grafico .area td { height: 140px; padding: 0 2px; vertical-align: bottom; text-align: center; border-bottom: 1.5px solid #33202b; }
+        .grafico .valor { font-size: 9px; font-weight: 700; }
+        .grafico .colunas { width: 100%; }
+        .grafico .colunas td { height: auto; padding: 0 1px; border-bottom: 0; }
+        .grafico .coluna-barra { border-radius: 3px 3px 0 0; font-size: 1px; }
+        .grafico .rotulos td { padding-top: 5px; font-size: 9px; text-align: center; white-space: nowrap; color: #6f5c67; }
+        .legenda { margin: 0 0 8px 0; font-size: 10.5px; color: #6f5c67; }
+        .legenda .ponto { margin-left: 0; }
+        .legenda .segundo { margin-left: 16px; }
+        .compacta td { padding: 2.5px 6px; }
+    </style>
+</head>
+<body>
+
+<table class="topo" th:fragment="topo(titulo)">
+    <tr>
+        <td class="marca"><img alt="La Mayara Baby" th:src="${logo}" src=""/></td>
+        <td>
+            <h1 th:text="${titulo}">Relatório</h1>
+            <div class="suave periodo">
+                <span th:text="${#temporals.format(periodo.inicio(), 'dd/MM/yyyy')}">01/10/2026</span>
+                a
+                <span th:text="${#temporals.format(periodo.fim(), 'dd/MM/yyyy')}">31/10/2026</span>
+            </div>
+            <div class="suave">
+                Emitido em <span th:text="${#temporals.format(hoje, 'dd/MM/yyyy')}">10/10/2026</span>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<div class="numero" th:fragment="numero(valor)"
+     th:classappend="${valor >= 1000000 ? 'muito-longo' : (valor >= 100000 ? 'longo' : '')}"
+     th:text="${#numbers.formatInteger(valor, 1, 'POINT')}">5.530</div>
+
+<!--/* Com muitos intervalos, os valores e parte dos rótulos são omitidos para não se sobreporem. */-->
+<table class="grafico" th:fragment="grafico(pontos, maior)"
+       th:with="passo=${pontos.size() > 24 ? 3 : (pontos.size() > 14 ? 2 : 1)}">
+    <tr class="area">
+        <td th:each="ponto : ${pontos}" th:with="comLotes=${ponto.lotes() != null}">
+            <div class="valor" th:if="${pontos.size() <= 24 and not ponto.vazio()}" th:text="${ponto.cortes()}">8</div>
+            <table class="colunas" th:unless="${ponto.vazio()}">
+                <tr>
+                    <td><div class="coluna-barra" th:classappend="${comLotes ? 'cor-secundaria' : 'cor-principal'}"
+                             th:style="'height:' + ${ponto.cortes() * 118 / maior} + 'px'"></div></td>
+                    <td th:if="${comLotes}"><div class="coluna-barra cor-principal"
+                             th:style="'height:' + ${ponto.lotes() * 118 / maior} + 'px'"></div></td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+    <tr class="rotulos">
+        <td th:each="ponto, i : ${pontos}" th:text="${i.index % passo == 0 ? ponto.rotuloCurto() : ''}">01/10</td>
+    </tr>
+</table>
+
+<!--/* As peças de uma pessoa são as dos cortes; na evolução, são as dos lotes novos. */-->
+<table class="bloco" th:fragment="tabela(titulo, colunas)">
+    <tr>
+        <th:block th:each="coluna, c : ${colunas}">
+            <td class="vao" th:unless="${c.first}"></td>
+            <td th:classappend="${c.size > 1 ? 'coluna' : ''}">
+                <table class="lista compacta" th:with="comLotes=${coluna[0].lotes() != null}">
+                    <tr>
+                        <th th:text="${titulo}">Dia</th>
+                        <th class="direita">Cortes</th>
+                        <th class="direita" th:if="${comLotes}">Lotes novos</th>
+                        <th class="direita">Peças</th>
+                    </tr>
+                    <tr th:each="ponto : ${coluna}">
+                        <td class="forte" th:text="${ponto.rotulo()}">01/10</td>
+                        <td class="direita" th:text="${#numbers.formatInteger(ponto.cortes(), 1, 'POINT')}">6</td>
+                        <td class="direita" th:if="${comLotes}" th:text="${#numbers.formatInteger(ponto.lotes(), 1, 'POINT')}">3</td>
+                        <td class="direita" th:text="${#numbers.formatInteger(ponto.pecas(), 1, 'POINT')}">1.780</td>
+                    </tr>
+                </table>
+            </td>
+        </th:block>
+    </tr>
+</table>
+
+</body>
+</html>

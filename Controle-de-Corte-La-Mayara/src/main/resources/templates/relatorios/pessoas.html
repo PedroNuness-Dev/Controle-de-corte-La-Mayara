@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <title>Relatório por pessoa</title>
+    <style th:replace="~{relatorios/partes :: estilo}"></style>
+</head>
+<body>
+
+<div th:each="pessoa, i : ${pessoas}" th:classappend="${i.first ? '' : 'nova-pagina'}">
+
+    <table th:replace="~{relatorios/partes :: topo(${pessoa.nome()})}"></table>
+
+    <div class="painel" th:with="cortador=${pessoa.funcao() == 'Cortador'}">
+        <div class="principal">
+            <div th:replace="~{relatorios/partes :: numero(${pessoa.cortes()})}"></div>
+            <div class="rotulo" th:text="${(pessoa.cortes() == 1 ? 'corte' : 'cortes') + ' como ' + (cortador ? 'cortador' : 'enfestador')}">cortes como cortador</div>
+            <div class="selo" th:text="${pessoa.parteDosCortes() + '% dos cortes da equipe'}">32% dos cortes da equipe</div>
+        </div>
+        <div class="apoio">
+            <p>
+                <strong th:text="${#numbers.formatInteger(pessoa.pecas(), 1, 'POINT') + (pessoa.pecas() == 1 ? ' peça' : ' peças')}">4.680 peças</strong>
+                <span th:text="${pessoa.parteDasPecas() + '% das peças da equipe'}">32% das peças da equipe</span>
+            </p>
+            <p>
+                <strong th:text="${#numbers.formatInteger(pessoa.lotes(), 1, 'POINT') + (pessoa.lotes() == 1 ? ' lote' : ' lotes')}">7 lotes</strong>
+                <span th:text="'média de ' + ${#numbers.formatInteger(pessoa.pecasPorCorte(), 1, 'POINT')} + ' peças por corte'">média de 585 peças por corte</span>
+            </p>
+        </div>
+        <img class="boneca" alt="" th:src="${boneca}" src=""/>
+    </div>
+
+    <p class="vazio bloco" th:if="${pessoa.cortes() == 0}">Nenhuma participação neste período.</p>
+
+    <th:block th:if="${pessoa.cortes() > 0}">
+        <div class="bloco">
+            <h2>Cortes ao longo do período</h2>
+            <table th:replace="~{relatorios/partes :: grafico(${pessoa.pontos()}, ${pessoa.maiorQuantidade()})}"></table>
+        </div>
+
+        <table th:replace="~{relatorios/partes :: tabela(${pessoa.agrupamento().titulo()}, ${pessoa.colunas()})}"></table>
+    </th:block>
+
+    <p class="nota">
+        Considera os cortes registrados no período em que a pessoa aparece nesta função. Cortes cancelados não entram.
+        A porcentagem compara com todos os cortes que já têm alguém nesta função.
+    </p>
+</div>
+
+</body>
+</html>
