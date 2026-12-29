@@ -44,7 +44,7 @@ O **Controle de Corte** resolve isso com um sistema dedicado que:
 2. atribui e transfere a responsabilidade de enfesto e corte entre os colaboradores cadastrados;
 3. numera os lotes automaticamente por ano, com opção de ajuste manual;
 4. acompanha o status de cada corte (pendente → enfestado → cortado, ou cancelado);
-5. gera relatórios de quantidade de cortes por mês;
+5. gera relatórios em PDF: resumo da produção, participação por pessoa e evolução dos registros;
 6. organiza listas de apoio (compras, pendências) com itens marcáveis;
 7. permite abrir um chamado de suporte por e-mail direto do painel.
 
@@ -110,7 +110,7 @@ O backend segue a separação clássica em camadas, com um controller e service 
 | Lotes | `LoteController` / `LoteService` | busca (com criação automática) e incremento/decremento do lote do ano vigente |
 | Cortes | `CorteController` / `CorteService` | criação, atualização, busca por mês/status/nome/lote, troca de responsáveis e cancelamento |
 | Listas | `ListaController` / `ListaService` | criação de listas com itens (apoio a compras/pendências) |
-| Relatórios | `RelatorioController` / `RelatorioService` | quantidade de cortes registrados em um mês/ano |
+| Relatórios | `RelatorioController` / `RelatorioProducaoService` / `PdfService` | PDFs de produção, por pessoa e de evolução; quantidade de cortes por mês |
 | E-mail | `MailSenderController` / `MailService` | envio de mensagens de suporte por e-mail (HTML) |
 
 Todas as rotas usam DTOs de request/response dedicados (com `@Valid`) e mapeamento via **MapStruct**, mantendo as entidades JPA isoladas da camada HTTP.
@@ -245,7 +245,10 @@ MYSQL_DATABASE=<nome-do-banco>
 | `GET` | `/lote/buscar` | busca (ou cria) o lote do ano atual |
 | `PUT` | `/lote/incrementar` / `/lote/decrementar` | ajusta o número do lote vigente |
 | `POST` | `/lista` | cria uma lista com itens |
-| `GET` | `/relatorio/buscar/quantidade/registros?mes=&ano=` | quantidade de cortes registrados no mês |
+| `GET` | `/relatorio/quantidade/registros?mes=&ano=` | quantidade de cortes registrados no mês |
+| `GET` | `/relatorio/cortes/pdf?dataInicial=&dataFinal=&listarLotes=` | PDF com o resumo da produção e, se pedido, a lista de lotes |
+| `GET` | `/relatorio/pessoas/pdf?dataInicial=&dataFinal=&cortadores=&enfestadores=` | PDF com a participação de cada pessoa |
+| `GET` | `/relatorio/evolucao/pdf?dataInicial=&dataFinal=` | PDF com os cortes registrados e lotes novos ao longo do período |
 | `POST` | `/email/send` | envia um e-mail de suporte |
 
 Documentação completa e interativa no Swagger após subir a API.
