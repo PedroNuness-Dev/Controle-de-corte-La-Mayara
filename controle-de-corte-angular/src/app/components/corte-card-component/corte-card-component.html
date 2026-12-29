@@ -1,22 +1,24 @@
-<article [class]="corte().corteStatus.toLowerCase()">
-  <div class="canhoto">
-    <strong class="status">{{ rotuloStatus() }}</strong>
-    <span class="lote">
-      Lote {{ corte().loteFormatado }}
-      @if (divergente()) {
-        <button
-          type="button"
-          class="alerta"
-          title="Lote com quantidades diferentes"
-          [attr.aria-label]="'Ver quantidades diferentes do lote ' + corte().loteFormatado"
-          (click)="verDivergencia.emit()"
-        >
-          <span class="material-icons-outlined" aria-hidden="true">warning</span>
-        </button>
-      }
-    </span>
-    <span class="registro">Registro {{ corte().dataDeRegistro }}</span>
-  </div>
+<article [class]="corte().corteStatus.toLowerCase()" [class.linha]="emLinha()">
+  @if (!emLinha()) {
+    <div class="canhoto">
+      <strong class="status">{{ rotuloStatus() }}</strong>
+      <span class="lote">
+        Lote {{ corte().loteFormatado }}
+        @if (divergente()) {
+          <button
+            type="button"
+            class="alerta"
+            title="Lote com quantidades diferentes"
+            [attr.aria-label]="'Ver quantidades diferentes do lote ' + corte().loteFormatado"
+            (click)="verDivergencia.emit()"
+          >
+            <span class="material-icons-outlined" aria-hidden="true">warning</span>
+          </button>
+        }
+      </span>
+      <span class="registro">Registro {{ corte().dataDeRegistro }}</span>
+    </div>
+  }
 
   <div class="conteudo">
     @if (editando()) {
@@ -43,6 +45,16 @@
       <h3>{{ corte().nomeModelo }}</h3>
 
       <dl>
+        @if (emLinha()) {
+          <div>
+            <dt>Situação</dt>
+            <dd class="situacao">{{ rotuloStatus() }}</dd>
+          </div>
+          <div>
+            <dt>Registro</dt>
+            <dd>{{ corte().dataDeRegistro }}</dd>
+          </div>
+        }
         <div>
           <dt>Quantidade</dt>
           <dd>{{ corte().quantidadeTotal }}</dd>

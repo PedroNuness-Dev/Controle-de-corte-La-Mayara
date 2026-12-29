@@ -24,6 +24,8 @@ export class CorteCardComponent {
   readonly enfestadores = input.required<EnfestadorResponse[]>();
   readonly recente = input(false);
   readonly outroMes = input('');
+  /** Uma linha dentro do bloco do lote, que já mostra o número e o alerta. */
+  readonly emLinha = input(false);
   readonly divergente = input(false);
   readonly editando = input(false);
   readonly salvando = input(false);

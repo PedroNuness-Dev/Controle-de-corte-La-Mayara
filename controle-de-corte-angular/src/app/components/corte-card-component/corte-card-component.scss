@@ -265,3 +265,54 @@ dd {
     }
   }
 }
+
+.linha {
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+
+  .conteudo {
+    padding: 14px 0;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 1.125rem;
+  }
+
+  dl {
+    gap: 8px 20px;
+    margin-right: 44px;
+
+    @include a-partir-de-tablet {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include a-partir-de-computador {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  dd {
+    font-size: 1rem;
+  }
+
+  .situacao::before {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--cor-status);
+    content: '';
+  }
+
+  .abrir-menu {
+    right: -10px;
+  }
+
+  .menu {
+    right: -10px;
+  }
+}

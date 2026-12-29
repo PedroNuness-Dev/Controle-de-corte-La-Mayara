@@ -100,4 +100,48 @@ describe('ListaCortesComponent', () => {
       expect(cards().length).toBe(2);
     });
   });
+
+  describe('agrupado por lote', () => {
+    const lotes = () =>
+      [...fixture.nativeElement.querySelectorAll('section h2')].map(({ textContent }) =>
+        textContent.trim(),
+      );
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('cortes', [
+        corteDeTeste({ id: 1, loteFormatado: '9/2026' }),
+        corteDeTeste({ id: 2, loteFormatado: '300/2025' }),
+        corteDeTeste({ id: 3, loteFormatado: '10/2026' }),
+        corteDeTeste({ id: 4, loteFormatado: '9/2026' }),
+      ]);
+      fixture.detectChanges();
+    });
+
+    afterEach(() => localStorage.clear());
+
+    it('começa desagrupado e ordena do lote mais novo para o mais antigo', () => {
+      expect(lotes()).toEqual([]);
+
+      clicar('.chave input');
+      expect(lotes()).toEqual(['Lote 10/2026', 'Lote 9/2026', 'Lote 300/2025']);
+      expect(fixture.nativeElement.querySelectorAll('app-corte-card-component').length).toBe(4);
+    });
+
+    it('lembra a escolha na próxima vez', () => {
+      clicar('.chave input');
+
+      const outra = TestBed.createComponent(ListaCortesComponent);
+      outra.componentRef.setInput('cortes', [corteDeTeste()]);
+      outra.detectChanges();
+      expect(outra.nativeElement.querySelectorAll('section').length).toBe(1);
+    });
+
+    it('mantém as opções de cada corte', () => {
+      clicar('.chave input');
+      clicar('section .abrir-menu');
+      clicar('section .menu button');
+
+      expect(fixture.nativeElement.querySelectorAll('app-corte-edicao-component').length).toBe(1);
+    });
+  });
 });

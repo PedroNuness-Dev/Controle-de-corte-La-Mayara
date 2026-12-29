@@ -22,6 +22,23 @@ export function paraAtualizacao(corte: CorteResponse): CorteUpdateRequest {
   };
 }
 
+export function agruparPorLote(cortes: CorteResponse[]): Map<string, CorteResponse[]> {
+  const lotes = new Map<string, CorteResponse[]>();
+  for (const corte of cortes) {
+    const doLote = lotes.get(corte.loteFormatado);
+    if (doLote) doLote.push(corte);
+    else lotes.set(corte.loteFormatado, [corte]);
+  }
+  return lotes;
+}
+
+/** Do lote mais novo para o mais antigo, no formato número/ano. */
+export function compararLotes(a: string, b: string): number {
+  const [numeroA, anoA] = a.split('/').map(Number);
+  const [numeroB, anoB] = b.split('/').map(Number);
+  return anoB - anoA || numeroB - numeroA;
+}
+
 export function menorQuantidade(cortes: CorteResponse[]): number {
   return Math.min(...cortes.map(({ quantidadeTotal }) => quantidadeTotal));
 }

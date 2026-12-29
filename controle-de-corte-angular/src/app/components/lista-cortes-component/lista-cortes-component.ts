@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, Observable, of } from 'rxjs';
@@ -9,14 +10,24 @@ import { CortadorService } from '../../services/cortador/cortador-service';
 import { CorteService } from '../../services/corte/corte-service';
 import { DivergenciaService } from '../../services/divergencia/divergencia-service';
 import { EnfestadorService } from '../../services/enfestador/enfestador-service';
-import { ehDeOutroMes, menorQuantidade, paraAtualizacao, rotuloOutroMes } from '../../utils/corte';
+import {
+  agruparPorLote,
+  compararLotes,
+  ehDeOutroMes,
+  menorQuantidade,
+  paraAtualizacao,
+  rotuloOutroMes,
+} from '../../utils/corte';
+import { lerPreferencia, salvarPreferencia } from '../../utils/preferencia';
 import { CorteCardComponent } from '../corte-card-component/corte-card-component';
 import { CortesDoLoteComponent } from '../cortes-do-lote-component/cortes-do-lote-component';
 import { DivergenciaComponent } from '../divergencia-component/divergencia-component';
 
+const AGRUPAR_POR_LOTE = 'agrupar-cortes-por-lote';
+
 @Component({
   selector: 'app-lista-cortes-component',
-  imports: [CorteCardComponent, CortesDoLoteComponent, DivergenciaComponent],
+  imports: [NgTemplateOutlet, CorteCardComponent, CortesDoLoteComponent, DivergenciaComponent],
   templateUrl: './lista-cortes-component.html',
   styleUrl: './lista-cortes-component.scss',
   host: {
@@ -58,11 +69,22 @@ export class ListaCortesComponent {
     const divergentes = this.cortes().filter((corte) => this.divergencias.atinge(corte));
     const lotes = new Set(divergentes.map(({ loteFormatado }) => loteFormatado));
 
-    return [...lotes].map((lote) => {
+    return [...lotes].sort(compararLotes).map((lote) => {
       const cortes = this.divergencias.porLote().get(lote) ?? [];
       return { lote, cortes, menor: menorQuantidade(cortes) };
     });
   });
+
+  protected readonly agrupando = signal(lerPreferencia(AGRUPAR_POR_LOTE));
+  protected readonly lotesAgrupados = computed(() =>
+    [...agruparPorLote(this.cortes())]
+      .map(([lote, cortes]) => ({
+        lote,
+        cortes,
+        divergente: cortes.some((corte) => this.divergencias.atinge(corte)),
+      }))
+      .sort((a, b) => compararLotes(a.lote, b.lote)),
+  );
 
   /** Volta para todos os cortes ao trocar de filtro ou cadastrar um corte. */
   private readonly querConferir = linkedSignal({
@@ -87,6 +109,11 @@ export class ListaCortesComponent {
   protected escolherVisao(conferir: boolean): void {
     this.encerrarEdicao();
     this.querConferir.set(conferir);
+  }
+
+  protected agrupar(ligado: boolean): void {
+    this.agrupando.set(ligado);
+    salvarPreferencia(AGRUPAR_POR_LOTE, ligado);
   }
 
   protected encerrarEdicao(): void {

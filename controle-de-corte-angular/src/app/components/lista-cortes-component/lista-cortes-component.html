@@ -1,14 +1,29 @@
-@if (lotesParaConferir().length) {
-  <div class="visoes" role="group" aria-label="Como ver os cortes">
-    <button type="button" [attr.aria-pressed]="!conferindo()" (click)="escolherVisao(false)">
-      Todos os cortes <span class="total">{{ cortes().length }}</span>
-    </button>
-    <button type="button" [attr.aria-pressed]="conferindo()" (click)="escolherVisao(true)">
-      <span class="material-icons-outlined" aria-hidden="true">warning</span>
-      Lotes para conferir <span class="total">{{ lotesParaConferir().length }}</span>
-    </button>
-  </div>
-}
+<div class="opcoes">
+  @if (lotesParaConferir().length) {
+    <div class="visoes" role="group" aria-label="Como ver os cortes">
+      <button type="button" [attr.aria-pressed]="!conferindo()" (click)="escolherVisao(false)">
+        Todos os cortes <span class="total">{{ cortes().length }}</span>
+      </button>
+      <button type="button" [attr.aria-pressed]="conferindo()" (click)="escolherVisao(true)">
+        <span class="material-icons-outlined" aria-hidden="true">warning</span>
+        Lotes para conferir <span class="total">{{ lotesParaConferir().length }}</span>
+      </button>
+    </div>
+  }
+
+  @if (cortes().length && !conferindo()) {
+    <label class="chave">
+      Agrupar por lote
+      <input
+        type="checkbox"
+        role="switch"
+        [checked]="agrupando()"
+        (change)="agrupar(chave.checked)"
+        #chave
+      />
+    </label>
+  }
+</div>
 
 @if (conferindo()) {
   <p class="explicacao">
@@ -18,8 +33,8 @@
   @for (item of lotesParaConferir(); track item.lote) {
     <section [attr.aria-label]="'Lote ' + item.lote">
       <header>
-        <h3>Lote {{ item.lote }}</h3>
-        <span>No relatório, vale {{ item.menor }} peças</span>
+        <h2>Lote {{ item.lote }}</h2>
+        <span class="valor">No relatório, vale {{ item.menor }} peças</span>
       </header>
       <app-cortes-do-lote-component
         [cortes]="item.cortes"
@@ -34,27 +49,56 @@
       />
     </section>
   }
+} @else if (agrupando()) {
+  @for (item of lotesAgrupados(); track item.lote) {
+    <section [attr.aria-label]="'Lote ' + item.lote">
+      <header>
+        <h2>Lote {{ item.lote }}</h2>
+        <span>{{ item.cortes.length === 1 ? '1 corte' : item.cortes.length + ' cortes' }}</span>
+        @if (item.divergente) {
+          <button type="button" class="alerta" (click)="loteAberto.set(item.lote)">
+            <span class="material-icons-outlined" aria-hidden="true">warning</span>
+            Quantidades diferentes
+          </button>
+        }
+      </header>
+      @for (corte of item.cortes; track corte.id) {
+        <ng-container
+          [ngTemplateOutlet]="cardDoCorte"
+          [ngTemplateOutletContext]="{ $implicit: corte, emLinha: true }"
+        />
+      }
+    </section>
+  }
 } @else {
   @for (corte of cortes(); track corte.id) {
-    <app-corte-card-component
-      [corte]="corte"
-      [cortadores]="cortadores()"
-      [enfestadores]="enfestadores()"
-      [recente]="corte.id === idRecente()"
-      [outroMes]="rotuloOutroMes(corte)"
-      [divergente]="divergencias.atinge(corte)"
-      [editando]="corte.id === idEmEdicao()"
-      [salvando]="salvando()"
-      (verDivergencia)="loteAberto.set(corte.loteFormatado)"
-      (editar)="idEmEdicao.set(corte.id)"
-      (salvar)="salvar(corte, $event)"
-      (cancelarEdicao)="encerrarEdicao()"
-      (cancelarCorte)="cancelar(corte)"
-      (ativarCorte)="ativar(corte)"
-      (excluirCorte)="excluir(corte)"
+    <ng-container
+      [ngTemplateOutlet]="cardDoCorte"
+      [ngTemplateOutletContext]="{ $implicit: corte, emLinha: false }"
     />
   }
 }
+
+<ng-template #cardDoCorte let-corte let-emLinha="emLinha">
+  <app-corte-card-component
+    [corte]="corte"
+    [emLinha]="emLinha"
+    [cortadores]="cortadores()"
+    [enfestadores]="enfestadores()"
+    [recente]="corte.id === idRecente()"
+    [outroMes]="rotuloOutroMes(corte)"
+    [divergente]="divergencias.atinge(corte)"
+    [editando]="corte.id === idEmEdicao()"
+    [salvando]="salvando()"
+    (verDivergencia)="loteAberto.set(corte.loteFormatado)"
+    (editar)="idEmEdicao.set(corte.id)"
+    (salvar)="salvar(corte, $event)"
+    (cancelarEdicao)="encerrarEdicao()"
+    (cancelarCorte)="cancelar(corte)"
+    (ativarCorte)="ativar(corte)"
+    (excluirCorte)="excluir(corte)"
+  />
+</ng-template>
 
 @if (cortesDoLoteAberto(); as cortesDoLote) {
   <app-divergencia-component
