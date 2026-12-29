@@ -27,6 +27,16 @@
     <img class="boneca" alt="" th:src="${boneca}" src=""/>
 </div>
 
+<table class="faixa" th:with="cortados=${resumo.cortados()}">
+    <tr>
+        <td class="total-dos-cortes" th:text="${#numbers.formatInteger(cortados.pecas(), 1, 'POINT')}">14.630</td>
+        <td>
+            <strong>peças somando cada corte</strong>
+            <span class="suave" th:text="${#numbers.formatInteger(cortados.cortes(), 1, 'POINT') + (cortados.cortes() == 1 ? ' corte feito' : ' cortes feitos') + '. Um lote com malha e ribana conta duas vezes aqui.'}">25 cortes feitos. Um lote com malha e ribana conta duas vezes aqui.</span>
+        </td>
+    </tr>
+</table>
+
 <div class="bloco">
     <h2>Cortes registrados no período</h2>
     <table class="lista situacoes" th:with="nomes=${ {'PENDENTE': 'Pendentes', 'ENFESTADO': 'Enfestados', 'CORTADO': 'Cortados', 'CANCELADO': 'Cancelados'} }">
@@ -35,7 +45,7 @@
             <th class="direita">Cortes</th>
             <th class="direita">Parte</th>
             <th class="barra"></th>
-            <th class="direita">Peças</th>
+            <th class="direita">Peças nos cortes</th>
             <th class="direita">Parte</th>
             <th class="barra"></th>
         </tr>
@@ -161,7 +171,7 @@
             <tr>
                 <th>Nome</th>
                 <th class="direita">Cortes</th>
-                <th class="direita">Peças</th>
+                <th class="direita">Peças por corte</th>
                 <th class="direita">Parte</th>
                 <th class="barra"></th>
             </tr>

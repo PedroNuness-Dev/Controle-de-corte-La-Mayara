@@ -34,6 +34,20 @@ class RelatorioProducaoServiceTest {
     }
 
     @Test
+    void deveSomarCadaCorteFeitoSemUnificarPorLote() {
+        ResumoRelatorio resumo = servico(
+                corte("70/2026", 500, CORTADO, "2026-10-02", "2026-10-05"),
+                corte("70/2026", 480, CORTADO, "2026-10-02", "2026-10-06"),
+                corte("71/2026", 300, ENFESTADO, "2026-10-03", null),
+                corte("72/2026", 200, CANCELADO, "2026-10-03", null)
+        ).montarResumo(OUTUBRO, HOJE);
+
+        assertEquals(980, resumo.cortados().pecas());
+        assertEquals(2, resumo.cortados().cortes());
+        assertEquals(480, resumo.pecasProduzidas());
+    }
+
+    @Test
     void naoDeveContarLoteComCortePorTerminar() {
         ResumoRelatorio resumo = servico(
                 corte("70/2026", 500, CORTADO, "2026-10-02", "2026-10-05"),

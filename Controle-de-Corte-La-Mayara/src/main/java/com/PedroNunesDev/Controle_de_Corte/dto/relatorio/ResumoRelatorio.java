@@ -1,5 +1,7 @@
 package com.PedroNunesDev.Controle_de_Corte.dto.relatorio;
 
+import com.PedroNunesDev.Controle_de_Corte.enums.CorteStatus;
+
 import java.util.List;
 
 public record ResumoRelatorio(
@@ -16,6 +18,10 @@ public record ResumoRelatorio(
 
     public long pecasProduzidas() {
         return concluidos.stream().mapToLong(LoteDoRelatorio::pecas).sum();
+    }
+
+    public SituacaoDosCortes cortados() {
+        return situacoes.stream().filter(situacao -> situacao.status() == CorteStatus.CORTADO).findFirst().orElseThrow();
     }
 
     public long cortesFaltantes() {
